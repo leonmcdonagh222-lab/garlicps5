@@ -33,7 +33,6 @@ def create_app():
     from routes.device_auth import device_auth_bp
     from routes.encrypt import encrypt_bp
     from routes.jobs import jobs_bp
-    from routes.kofi import kofi_bp
     from routes.luac0re import luac0re_bp
     from routes.main import main_bp
     from routes.quickcodes import quickcodes_bp
@@ -66,7 +65,6 @@ def create_app():
     app.register_blueprint(savedb_bp)
     app.register_blueprint(saveeditor_bp)
     app.register_blueprint(tools_bp)
-    app.register_blueprint(kofi_bp)
 
     @app.errorhandler(400)
     async def bad_request(e):

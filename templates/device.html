@@ -25,9 +25,8 @@
         {% endif %}
         <form method="POST">
             <input type="hidden" name="action" value="login">
-            <input type="hidden" name="code" value="{{ code }}">
             <label>Code from Save Garage
-                <input type="text" name="code" value="{{ code }}" placeholder="ABCD-EFGH">
+                <input type="text" name="code" value="{{ code }}" placeholder="ABCD-EFGH" autocomplete="off" required>
             </label>
             <label>Josiah Saves username
                 <input type="text" name="username" required autofocus autocomplete="username">

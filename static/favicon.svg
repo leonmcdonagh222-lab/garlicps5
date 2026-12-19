@@ -1,22 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Josiah Saves PS5 profile picture">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#081a33"/>
-      <stop offset="0.55" stop-color="#041020"/>
-      <stop offset="1" stop-color="#02070f"/>
-    </linearGradient>
-    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2aa7ff"/>
-      <stop offset="1" stop-color="#0066cc"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.1" r="0.8">
-      <stop offset="0" stop-color="#0b84ff" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#0b84ff" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe4fb"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#0050b3"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0070d1"/><stop offset="1" stop-color="#5cc8ff"/></linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
-  <rect width="64" height="64" rx="16" fill="url(#glow)"/>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
-  <path d="M43 13v23.5c0 8.6-5 13.5-13 13.5-6.5 0-10.8-3.4-12-9.3" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="46.5" cy="46.5" r="4.5" fill="url(#blue)"/>
+  <rect x="10" y="10" width="492" height="492" rx="112" fill="url(#bg)" stroke="url(#edge)" stroke-width="16"/>
+  <g fill="url(#blue)">
+    <path d="M168 168h176c40 0 66 26 78 68l22 78c7 26-8 48-32 48-20 0-32-12-46-30l-20-26H166l-20 26c-14 18-26 30-46 30-24 0-39-22-32-48l22-78c12-42 38-68 78-68Z"/>
+    <rect x="228" y="136" width="56" height="30" rx="12"/>
+  </g>
+  <rect x="146" y="214" width="84" height="20" rx="9" fill="#ffffff"/>
+  <rect x="178" y="182" width="20" height="84" rx="9" fill="#ffffff"/>
+  <circle cx="330" cy="212" r="13" fill="#ffffff"/><circle cx="366" cy="236" r="13" fill="#ffffff"/><circle cx="294" cy="236" r="13" fill="#ffffff"/><circle cx="330" cy="260" r="13" fill="#ffffff"/>
+  <circle cx="392" cy="388" r="62" fill="#ffffff" stroke="#0070d1" stroke-width="12"/>
+  <path d="M392 352v54m0 0-24-24m24 24 24-24" fill="none" stroke="#0070d1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M356 416h72" stroke="#0070d1" stroke-width="14" stroke-linecap="round"/>
 </svg>

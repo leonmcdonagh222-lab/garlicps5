@@ -636,3 +636,25 @@ body .nav-social a:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff
     main { padding-left: 1rem; padding-right: 1rem; }
     .topbar { padding: 0.45rem 0.9rem; }
 }
+
+
+/* Josiah Modz PS5 refresh */
+:root { --indigo: #0070d1; --indigo-light: #0a84ff; --cyan: #0a84ff; --cyan-dim: rgba(10, 132, 255, 0.10); }
+body { background: #f2f7fd !important; }
+body::before {
+    background:
+        radial-gradient(ellipse 70% 45% at 50% -12%, rgba(0, 112, 209, 0.20) 0%, transparent 72%),
+        linear-gradient(rgba(0, 70, 150, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 70, 150, 0.03) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 56px 56px, 56px 56px !important;
+}
+.sidebar { background: linear-gradient(180deg, #003a8c 0%, #0070d1 100%) !important; }
+.sidebar a, .sidebar .nav-label, .sidebar .nav-muted, .sidebar .nav-workers { color: #e8f4ff !important; }
+.sidebar a.active { background: #ffffff !important; color: #005cb8 !important; font-weight: 700; }
+.topbar { background: linear-gradient(135deg, #003a8c 0%, #0070d1 55%, #2aa3ff 100%) !important; }
+.topbar a, .topbar .topbar-link { color: #ffffff !important; }
+.topbar .btn-signin { background: #ffffff !important; color: #005cb8 !important; }
+.btn-primary, button[type="submit"], .btn.btn-primary { background: linear-gradient(135deg, #0070d1, #0a84ff) !important; border-color: #0070d1 !important; color: #ffffff !important; }
+.panel, .card, .auth-form, .tool-card, .stat-card { background: #ffffff !important; border-color: rgba(0, 112, 209, 0.16) !important; }
+a { color: #005cb8; }
+a[href*="ko-fi.com"], a[href*="discord.gg"], a[href*="discord.com"], a[href*="patreon.com"] { display: none !important; }

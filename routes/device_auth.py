@@ -179,7 +179,8 @@ async def device_page():
     if request.method == "POST":
         form = await request.form
         action = form.get("action", "")
-        code = form.get("code", code).strip()
+        entered = [v.strip() for v in form.getlist("code") if v and v.strip()] if hasattr(form, "getlist") else []
+        code = (entered[0] if entered else form.get("code", code)).strip()
         normalized = _normalize_user_code(code)
 
         if action == "login":

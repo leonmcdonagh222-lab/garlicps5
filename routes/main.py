@@ -74,30 +74,8 @@ async def disclaimer():
 
 @main_bp.route("/donate")
 async def donate():
-    supporters = []
-    anonymous_count = 0
-    db = await get_db()
-    try:
-        cursor = await db.execute(
-            "SELECT from_name, is_subscription_payment, tier_name "
-            "FROM kofi_supporters "
-            "WHERE LOWER(COALESCE(from_name, '')) != 'anonymous' "
-            "ORDER BY created_at DESC LIMIT 200"
-        )
-        supporters = group_supporters([dict(r) for r in await cursor.fetchall()])
-        cursor = await db.execute(
-            "SELECT COUNT(*) FROM kofi_supporters "
-            "WHERE LOWER(COALESCE(from_name, '')) = 'anonymous'"
-        )
-        anonymous_count = (await cursor.fetchone())[0]
-    finally:
-        await db.close()
-
-    return await render_template(
-        "donate.html",
-        supporters=supporters,
-        anonymous_count=anonymous_count,
-    )
+    # Premium and donation parts are removed from Josiah Saves.
+    return await render_template("donate.html", supporters=[], anonymous_count=0)
 
 
 @main_bp.route("/profiles", methods=["POST"])

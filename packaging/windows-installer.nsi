@@ -7,7 +7,7 @@ Unicode true
 !define ROOT ".."
 !define APP_NAME "Josiah Saves"
 !define APP_ID "JosiahSaves"
-!define APP_VERSION "1.1.0"
+!define APP_VERSION "1.2.0"
 !define APP_PUBLISHER "Josiah Saves"
 !define APP_EXE "JosiahSaves.exe"
 !define APP_REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\JosiahSaves"
@@ -22,7 +22,7 @@ SetCompressor /SOLID lzma
 Icon "${ROOT}\packaging\icon.ico"
 UninstallIcon "${ROOT}\packaging\icon.ico"
 
-VIProductVersion "1.1.0.0"
+VIProductVersion "1.2.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "FileDescription" "Josiah Saves installer"

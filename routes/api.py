@@ -1059,6 +1059,7 @@ _UPDATE_CACHE_TTL = 300  # 5 minutes
 
 
 def _cached_worker_elf(platform):
+    raise OSError("Worker updates are turned off in Josiah Saves. Install the worker file yourself.")
     """Return path to a fresh copy of garlic-worker-{platform}.elf.
     Downloads from the latest release if the cache is missing/stale."""
     assert platform in ("ps4", "ps5")

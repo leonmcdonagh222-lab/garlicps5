@@ -111,7 +111,7 @@ if sys.platform == "darwin":
         info_plist={
             "CFBundleName": "Josiah Saves",
             "CFBundleDisplayName": "Josiah Saves",
-            "CFBundleShortVersionString": "1.1.0",
+            "CFBundleShortVersionString": "1.2.0",
             "LSMinimumSystemVersion": "11.0",
             "NSHighResolutionCapable": True,
             "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},
