@@ -24,11 +24,8 @@ jobs:
 
       - name: Quick syntax and content checks
         run: |
-          python -m py_compile app.py routes/device_auth.py routes/api.py routes/main.py \
-            save-garage-src/engine/app.py save-garage-src/engine/updater.py save-garage-src/engine/relayworker.py
-          grep -q 'ps5-theme.css' save-garage-src/ui/index.html
+          python -m py_compile app.py routes/device_auth.py routes/api.py routes/main.py packaging/ps5-refresh/patch_sg_package.py
           grep -q 'ps5-theme.css' docs/index.html
-          grep -q "VERSION = '1.67.0'" save-garage-src/engine/app.py
           grep -q 'APP_VERSION: "1.2.0"' .github/workflows/build-desktop.yml
           echo CHECKS_OK
 
@@ -59,17 +56,7 @@ jobs:
           mkdir -p "$OUT" work
           swap() {
             local root="$1"
-            rm -rf "$root/app/engine" "$root/app/ui"
-            cp -R save-garage-src/engine "$root/app/engine"
-            cp -R save-garage-src/ui "$root/app/ui"
-            find "$root/app" -name "__pycache__" -type d -prune -exec rm -rf {} +
-            python - "$root/app/build.json" <<'PY'
-          import json, sys
-          p = sys.argv[1]
-          d = json.load(open(p))
-          d["version"] = "1.67.0"
-          json.dump(d, open(p, "w"), indent=1)
-          PY
+            python packaging/ps5-refresh/patch_sg_package.py "$root" .
           }
           gh release download "$OLD_TAG" -R "$REPO" -p "SaveGarage-1.66.0-windows-x64.zip" -O work/win.zip
           mkdir -p work/win && unzip -q work/win.zip -d work/win
@@ -87,8 +74,7 @@ jobs:
           (cd work/linux && tar -czf "../../$OUT/SaveGarage-1.67.0-linux-x64.tar.gz" SaveGarage)
 
           cp sg-release/README-Josiah-Saves-SaveGarage.txt "$OUT/README-Josiah-Saves-SaveGarage.txt"
-          git diff --binary HEAD~1 HEAD > "$OUT/josiah-saves-save-garage-1.67.0.patch" || true
-          (cd "$OUT" && sha256sum SaveGarage-1.67.0-* README-Josiah-Saves-SaveGarage.txt josiah-saves-save-garage-1.67.0.patch > SHA256SUMS.txt)
+          (cd "$OUT" && sha256sum SaveGarage-1.67.0-* README-Josiah-Saves-SaveGarage.txt > SHA256SUMS.txt)
           NOTES="Custom Save Garage 1.67.0 for JOSIAHMODZ7. White and blue PS5 theme, matching profile pictures, sign-in through local Josiah Saves at http://127.0.0.1:47321 (login page fix included in Josiah Saves 1.2.0). Premium, VIP, donation and Discord features are removed. No calls to the original Save Garage, GarlicSaves, Velocity or Discord servers. GPL-3.0 credit kept for NotHGM and contributors."
           if gh release view "$NEW_TAG" -R "$REPO" >/dev/null 2>&1; then
             gh release upload "$NEW_TAG" "$OUT"/* --clobber -R "$REPO"
@@ -118,7 +104,7 @@ jobs:
           set -euo pipefail
           id=""
           for i in $(seq 1 90); do
-            line=$(gh run list --repo "$REPO" --workflow package-save-garage-apps.yml --limit 5 --json databaseId,status,conclusion,createdAt --arg s "$START" --jq '[.[] | select(.createdAt >= $s)][0] | "\(.databaseId) \(.status) \(.conclusion)"' || true)
+            line=$(gh run list --repo "$REPO" --workflow package-save-garage-apps.yml --limit 5 --json databaseId,status,conclusion,createdAt --jq '[.[] | select(.createdAt >= $s)][0] | "\(.databaseId) \(.status) \(.conclusion)"' --arg s "$START" || true)
             set -- $line
             if [ -n "${1:-}" ]; then
               echo "SG run $1: $2 $3"
@@ -142,7 +128,7 @@ jobs:
           set -euo pipefail
           run_id=""
           for i in $(seq 1 120); do
-            line=$(gh run list --repo "$REPO" --workflow build-desktop.yml --limit 5 --json databaseId,status,conclusion,createdAt --arg s "$START" --jq '[.[] | select(.createdAt >= $s)][0] | "\(.databaseId) \(.status) \(.conclusion)"' || true)
+            line=$(gh run list --repo "$REPO" --workflow build-desktop.yml --limit 5 --json databaseId,status,conclusion,createdAt --jq '[.[] | select(.createdAt >= $s)][0] | "\(.databaseId) \(.status) \(.conclusion)"' --arg s "$START" || true)
             set -- $line
             if [ -n "${1:-}" ]; then
               echo "JS run $1: $2 $3"
