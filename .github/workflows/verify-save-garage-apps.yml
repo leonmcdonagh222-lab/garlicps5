@@ -1,0 +1,147 @@
+name: Verify Save Garage apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Save Garage version"
+        required: true
+        default: "1.66.0"
+      tag:
+        description: "Release tag that holds the Save Garage apps"
+        required: true
+        default: "save-garage-custom-1.66.0"
+
+env:
+  SG_VERSION: ${{ github.event.inputs.version || '1.66.0' }}
+  SG_TAG: ${{ github.event.inputs.tag || 'save-garage-custom-1.66.0' }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  windows:
+    name: Launch installed Save Garage on Windows
+    runs-on: windows-latest
+    steps:
+      - name: Download installer and check its signature
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $url = "https://github.com/$env:REPO/releases/download/$env:SG_TAG/SaveGarage-Setup-$env:SG_VERSION.exe"
+          Invoke-WebRequest -UseBasicParsing $url -OutFile "$env:RUNNER_TEMP\SaveGarage-Setup.exe"
+          $sig = Get-AuthenticodeSignature "$env:RUNNER_TEMP\SaveGarage-Setup.exe"
+          Write-Host "SIGNATURE_STATUS=$($sig.Status)"
+          Write-Host "SIGNATURE_MESSAGE=$($sig.StatusMessage)"
+
+      - name: Install Save Garage
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Start-Process -FilePath "$env:RUNNER_TEMP\SaveGarage-Setup.exe" -ArgumentList "/S" -Wait
+          $installDir = Join-Path $env:LOCALAPPDATA "Programs\SaveGarage"
+          Write-Host "INSTALLED=$installDir"
+          if (-not (Test-Path (Join-Path $installDir "Start Save Garage.bat"))) { throw "Installed app is missing" }
+          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "Save Garage.lnk"
+          if (-not (Test-Path $desktop)) { throw "Desktop shortcut is missing" }
+          $shell = New-Object -ComObject WScript.Shell
+          $lnk = $shell.CreateShortcut($desktop)
+          Write-Host "SHORTCUT_TARGET=$($lnk.TargetPath)"
+          Write-Host "SHORTCUT_ICON=$($lnk.IconLocation)"
+
+      - name: Open the installed Save Garage shortcut
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "Save Garage.lnk"
+          Start-Process -FilePath $desktop
+          $ok = $false
+          $lastErr = ""
+          $page = ""
+          for ($i = 0; $i -lt 120; $i++) {
+            try {
+              $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:7283/" -TimeoutSec 3
+              if ($r.Content -match "Save Garage") { $ok = $true; $page = $r.Content; Write-Host "HTTP_STATUS=$($r.StatusCode)"; break }
+            } catch { $lastErr = $_.Exception.Message }
+            Start-Sleep -Seconds 1
+          }
+          $procs = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*Programs\SaveGarage*" } | Select-Object ProcessId, Name, CommandLine
+          $procs | ForEach-Object { Write-Host "PROCESS=$($_.Name) $($_.ProcessId) $($_.CommandLine)" }
+          $dataDir = Join-Path $env:LOCALAPPDATA "SaveGarage"
+          Write-Host "DATA_DIR_EXISTS=$(Test-Path $dataDir)"
+          if (Test-Path $dataDir) { Get-ChildItem $dataDir | ForEach-Object { Write-Host "DATA_FILE=$($_.Name)" } }
+          if (-not $ok) {
+            Write-Host "LAST_ERROR=$lastErr"
+            throw "Save Garage did not answer on http://127.0.0.1:7283/ after launch"
+          }
+          $title = [regex]::Match($page, "<title>(.*?)</title>").Groups[1].Value
+          Write-Host "PAGE_TITLE=$title"
+          Write-Host "LAUNCH_OK=yes"
+
+      - name: Close Save Garage
+        if: always()
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*Programs\SaveGarage*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+
+  macos:
+    name: Launch installed Save Garage on macOS
+    runs-on: macos-15
+    steps:
+      - name: Download disk image, install app, and check signatures
+        run: |
+          set -euo pipefail
+          DMG="$RUNNER_TEMP/SaveGarage.dmg"
+          curl -fsSL "https://github.com/$REPO/releases/download/$SG_TAG/SaveGarage-${SG_VERSION}-macOS.dmg" -o "$DMG"
+          echo "DMG_SHA256=$(shasum -a 256 "$DMG" | cut -d' ' -f1)"
+          MOUNT="$RUNNER_TEMP/sg-dmg"
+          rm -rf "$MOUNT"
+          mkdir -p "$MOUNT"
+          hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MOUNT" -quiet
+          rm -rf "/Applications/Save Garage.app"
+          cp -R "$MOUNT/Save Garage.app" /Applications/
+          hdiutil detach "$MOUNT" -quiet
+          APP="/Applications/Save Garage.app"
+          echo "--- codesign ---"
+          codesign -dv --verbose=4 "$APP" 2>&1 | grep -E "Identifier|Signature|TeamIdentifier|flags|Authority" || true
+          echo "--- spctl before quarantine ---"
+          spctl --assess --type execute --verbose "$APP" 2>&1 || true
+          echo "--- simulate a browser download (quarantine flag) ---"
+          xattr -w com.apple.quarantine "0083;00000000;Safari;" "$APP"
+          xattr -l "$APP" | head -3
+          echo "--- spctl with quarantine ---"
+          spctl --assess --type execute --verbose "$APP" 2>&1 || true
+
+      - name: Open the installed Save Garage app
+        timeout-minutes: 8
+        run: |
+          set -uo pipefail
+          APP="/Applications/Save Garage.app"
+          # Same as choosing Open Anyway: clear the download flag, then open the app like a double-click.
+          xattr -dr com.apple.quarantine "$APP" || true
+          open "$APP"
+          ok=0
+          for i in $(seq 1 240); do
+            if curl -fsS --max-time 3 "http://127.0.0.1:7283/" -o "$RUNNER_TEMP/page.html"; then ok=1; break; fi
+            sleep 1
+          done
+          echo "LAUNCH_OK=$ok"
+          echo "--- related processes ---"
+          ps aux | grep -iE "Save Garage|main.py|Terminal" | grep -v grep || true
+          echo "--- app data folder ---"
+          ls -la "$HOME/Library/Application Support/SaveGarage" 2>/dev/null || true
+          echo "--- setup.log tail ---"
+          tail -n 20 "$HOME/Library/Application Support/SaveGarage/setup.log" 2>/dev/null || true
+          if [ "$ok" != "1" ]; then
+            echo "--- Terminal window text ---"
+            osascript -e 'tell application "Terminal" to get contents of selected tab of front window' 2>&1 || true
+            exit 1
+          fi
+          grep -o "<title>[^<]*</title>" "$RUNNER_TEMP/page.html" | head -1
+          echo "LAUNCH_OK=yes"
+
+      - name: Close Save Garage
+        if: always()
+        run: |
+          pkill -f "Save Garage.app" || true
+          pkill -f "SaveGarage/engine/main.py" || true
+          osascript -e 'tell application "Terminal" to quit' 2>/dev/null || true
