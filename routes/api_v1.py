@@ -23,12 +23,12 @@ from services.rate_limit import enforce_job_rate_limit
 
 api_v1_bp = Blueprint("api_v1", __name__, url_prefix="/api/v1")
 API_OPERATION_LOG_MESSAGES = {
-    "decrypt": "Decrypting with GarlicSaves",
-    "encrypt": "Encrypting with GarlicSaves",
-    "resign": "Resigning with GarlicSaves",
-    "reregion": "Re-regioning with GarlicSaves",
-    "createsave": "Creating save with GarlicSaves",
-    "ppr_derive": "Deriving PPR with GarlicSaves",
+    "decrypt": "Decrypting with Josiah Saves",
+    "encrypt": "Encrypting with Josiah Saves",
+    "resign": "Resigning with Josiah Saves",
+    "reregion": "Re-regioning with Josiah Saves",
+    "createsave": "Creating save with Josiah Saves",
+    "ppr_derive": "Deriving PPR with Josiah Saves",
 }
 
 
@@ -314,6 +314,113 @@ async def get_job(user_id, job_id):
     )
 
 
+@api_v1_bp.route("/jobs/<job_id>", methods=["DELETE"])
+@require_api_key
+async def cancel_job(user_id, job_id):
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT status FROM jobs WHERE id = ? AND user_id = ?",
+            (job_id, user_id),
+        )
+        row = await cursor.fetchone()
+        if not row:
+            return jsonify({"error": "Job not found"}), 404
+        if row["status"] != "queued":
+            return jsonify({"error": "Job is already running or finished"}), 409
+        await db.execute(
+            "UPDATE jobs SET status = 'cancelled', error = 'Cancelled by user' "
+            "WHERE id = ? AND user_id = ? AND status = 'queued'",
+            (job_id, user_id),
+        )
+        await db.commit()
+    finally:
+        await db.close()
+    return jsonify({"ok": True, "job_id": job_id, "status": "cancelled"})
+
+
+@api_v1_bp.route("/account", methods=["GET"])
+@require_api_key
+async def account_info(user_id):
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT username, supporter_until FROM users WHERE id = ?", (user_id,)
+        )
+        row = await cursor.fetchone()
+    finally:
+        await db.close()
+    if not row:
+        return jsonify({"error": "Account not found"}), 404
+    return jsonify(
+        {
+            "username": row["username"],
+            "supporter": False,
+            "supporter_until": None,
+            "subscription_type": None,
+            "auto_renew": None,
+            "next_renewal": None,
+        }
+    )
+
+
+@api_v1_bp.route("/stats", methods=["GET"])
+async def public_stats():
+    db = await get_db()
+    try:
+        cursor = await db.execute("SELECT COUNT(*) FROM jobs WHERE status = 'queued'")
+        queued = (await cursor.fetchone())[0]
+        cursor = await db.execute(
+            "SELECT COUNT(*) FROM worker_instances wi "
+            "JOIN worker_keys wk ON wk.id = wi.worker_key_id "
+            "WHERE wi.last_seen > datetime('now', '-300 seconds') "
+            "AND wk.is_active = 1 "
+            "AND (wk.suspended_until IS NULL OR wk.suspended_until <= datetime('now'))"
+        )
+        workers_online = (await cursor.fetchone())[0]
+        cursor = await db.execute(
+            "SELECT operation, SUM(done) as done, SUM(failed) as failed, "
+            "SUM(total) as total FROM ("
+            "  SELECT operation, "
+            "    SUM(CASE WHEN status='done' THEN 1 ELSE 0 END) as done, "
+            "    SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) as failed, "
+            "    COUNT(*) as total FROM jobs GROUP BY operation "
+            "  UNION ALL "
+            "  SELECT operation, done, failed, total FROM job_stats"
+            ") GROUP BY operation ORDER BY total DESC"
+        )
+        op_stats = []
+        for op in await cursor.fetchall():
+            done = op["done"] or 0
+            failed = op["failed"] or 0
+            total = op["total"] or 0
+            completed = done + failed
+            op_stats.append(
+                {
+                    "operation": op["operation"],
+                    "done": done,
+                    "failed": failed,
+                    "total": total,
+                    "rate": f"{100 * done // completed}%" if completed else "-",
+                }
+            )
+    finally:
+        await db.close()
+    return jsonify(
+        {
+            "health": "online",
+            "service": "Josiah Saves",
+            "workers_online": workers_online,
+            "queued": queued,
+            "free_queued": queued,
+            "free_queue_closed": False,
+            "free_queue_cooldown": False,
+            "free_queue_reopen_in": None,
+            "op_stats": op_stats,
+        }
+    )
+
+
 @api_v1_bp.route("/jobs/<job_id>/result", methods=["GET"])
 @require_api_key
 async def get_result(user_id, job_id):
@@ -333,18 +440,30 @@ async def get_result(user_id, job_id):
     if not row["result_path"] or not os.path.exists(row["result_path"]):
         return jsonify({"error": "Result file not found"}), 404
 
-    if os.getenv("DIRECT_FILE_DOWNLOAD") == "1":
+    filename = os.path.basename(row["result_path"])
+    if row["operation"] == "ppr_derive" and not filename.lower().endswith(".json"):
+        download_name = f"{job_id}.json"
+    elif row["operation"] != "ppr_derive" and not filename.lower().endswith(".zip"):
+        download_name = f"{job_id}.zip"
+    else:
+        download_name = filename
+    host = (request.host or "").split(":")[0].lower()
+    if os.getenv("DIRECT_FILE_DOWNLOAD") == "1" or host in (
+        "127.0.0.1",
+        "localhost",
+        "[::1]",
+        "::1",
+    ):
         return await send_file(
             row["result_path"],
             as_attachment=True,
-            attachment_filename=os.path.basename(row["result_path"]),
+            attachment_filename=download_name,
         )
 
     # Delegate byte-streaming to nginx via X-Accel-Redirect. See
     # /_result_files/ internal alias in the nginx site config.
     from quart import Response
 
-    filename = os.path.basename(row["result_path"])
     resp = Response(b"", status=200)
     resp.headers["X-Accel-Redirect"] = f"/_result_files/{filename}"
     if row["operation"] == "ppr_derive":

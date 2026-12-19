@@ -30,6 +30,7 @@ def create_app():
     from routes.convert import convert_bp
     from routes.createsave import createsave_bp
     from routes.decrypt import decrypt_bp
+    from routes.device_auth import device_auth_bp
     from routes.encrypt import encrypt_bp
     from routes.jobs import jobs_bp
     from routes.kofi import kofi_bp
@@ -56,6 +57,7 @@ def create_app():
     app.register_blueprint(api_bp)
     app.register_blueprint(contribute_bp)
     app.register_blueprint(api_v1_bp)
+    app.register_blueprint(device_auth_bp)
     app.register_blueprint(rest_bp)
     app.register_blueprint(chunked_bp)
     app.register_blueprint(admin_web_bp)
@@ -337,6 +339,9 @@ def create_app():
     @app.before_serving
     async def startup():
         await init_db()
+        from models import ensure_admin_account
+
+        await ensure_admin_account()
         for d in [
             "workspace/uploads",
             "workspace/results",

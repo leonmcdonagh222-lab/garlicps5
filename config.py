@@ -15,7 +15,7 @@ PS5_WORKERS_ENABLED = os.getenv("PS5_WORKERS_ENABLED", "0").lower() in (
 
 # Web server
 SECRET_KEY = os.getenv("SECRET_KEY", "change-me-in-production")
-DATABASE_PATH = os.getenv("DATABASE_PATH", "garlic_ps5.db")
+DATABASE_PATH = os.getenv("DATABASE_PATH", "josiahsaves.db")
 MAX_UPLOAD_SIZE = int(
     os.getenv("MAX_UPLOAD_SIZE", str(11 * 1024 * 1024 * 1024))
 )  # 2GB default

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch GarlicPS5 desktop app from source on Linux.
+# Launch Josiah Saves desktop app from source on Linux.
 set -e
 cd "$(dirname "$0")/.."
 if [ -x ".venv/bin/python" ]; then

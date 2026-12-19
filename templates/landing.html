@@ -1,277 +1,410 @@
 {% extends "base.html" %}
 {% block title %}PS5 save studio{% endblock %}
-{% block meta_description %}GarlicPS5 is a self-hosted, PS5-only save toolkit. Decrypt, encrypt, resign, create, and inspect PS5 save files with your own console as the worker.{% endblock %}
+{% block meta_description %}Josiah Saves is a self-hosted, PS5-only save toolkit. Decrypt, encrypt, resign, create, and inspect PS5 save files with your own console as the worker.{% endblock %}
+{% block og_title %}JOSIAH SAVES — PS5 save studio{% endblock %}
 {% block footer_text %}{% endblock %}
 {% block extra_head %}
 <style>
-.gp-wrap { max-width: 1060px; margin: 0 auto; }
-.gp-hero {
+.js-wrap { max-width: 1120px; margin: 0 auto; }
+.js-hero {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 3.5rem;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 2.5rem;
     align-items: center;
-    padding: 4.5rem 0 4rem;
+    margin-top: 1.25rem;
+    padding: 3.5rem 3.25rem;
+    border-radius: 34px;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+        radial-gradient(ellipse 55% 75% at 85% 18%, rgba(0, 125, 255, 0.55) 0%, transparent 62%),
+        radial-gradient(ellipse 45% 55% at 12% 100%, rgba(0, 102, 209, 0.32) 0%, transparent 70%),
+        linear-gradient(145deg, #081629 0%, #040b16 62%, #03070e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 32px 80px rgba(6, 20, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-.gp-kicker {
+.js-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 85%);
+    pointer-events: none;
+}
+.js-hero-copy, .js-hero-visual { position: relative; z-index: 1; }
+.js-kicker {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--cyan);
-    border: 1px solid rgba(56, 214, 255, 0.28);
-    background: rgba(56, 214, 255, 0.06);
-    padding: 0.4rem 0.8rem;
+    padding: 0.42rem 0.85rem;
     border-radius: 999px;
-    margin-bottom: 1.5rem;
-}
-.gp-kicker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
-.gp-hero h1 {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: clamp(2.6rem, 6vw, 4.25rem);
-    line-height: 0.98;
-    letter-spacing: -0.045em;
+    border: 1px solid rgba(125, 200, 255, 0.30);
+    background: rgba(0, 112, 209, 0.16);
+    color: #cfe9ff;
+    font-size: 0.66rem;
     font-weight: 700;
-    color: #fff;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
     margin-bottom: 1.4rem;
 }
-.gp-hero h1 span {
-    background: linear-gradient(100deg, var(--indigo-light), var(--cyan) 65%, #ffe08a);
+.js-kicker .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4db8ff;
+    box-shadow: 0 0 12px #4db8ff;
+}
+.js-hero h1 {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(2.9rem, 6.4vw, 4.9rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+    color: #ffffff;
+    margin: 0 0 1.15rem;
+    text-transform: uppercase;
+}
+.js-hero h1 .line { display: block; }
+.js-hero h1 .accent {
+    background: linear-gradient(100deg, #ffffff 5%, #8ed2ff 45%, #0a84ff 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
-.gp-hero-copy > p {
-    font-size: 1rem;
-    line-height: 1.7;
-    max-width: 33rem;
-    color: var(--text-2);
-    margin-bottom: 2rem;
+.js-tagline {
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    margin: 0 0 0.7rem;
 }
-.gp-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
-.gp-btn {
+.js-lead {
+    color: #aec0d9;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    max-width: 31rem;
+    margin: 0 0 2rem;
+}
+.js-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.6rem; }
+.js-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.8rem 1.4rem;
-    border-radius: 10px;
-    font-family: inherit;
+    padding: 0.85rem 1.45rem;
+    border-radius: 999px;
     font-size: 0.86rem;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
-    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
-.gp-btn:hover { transform: translateY(-1px); }
-.gp-btn-primary {
-    background: linear-gradient(135deg, #0a84ff, #00b8ff);
-    color: #031120;
-    box-shadow: 0 10px 30px rgba(10, 132, 255, 0.28);
+.js-btn:hover { transform: translateY(-2px); }
+.js-btn-primary {
+    background: linear-gradient(135deg, #1a96ff, #0066d1);
+    color: #ffffff;
+    box-shadow: 0 14px 34px rgba(0, 112, 209, 0.45);
 }
-.gp-btn-primary:hover { box-shadow: 0 14px 36px rgba(10, 132, 255, 0.4); color: #031120; }
-.gp-btn-ghost {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border-hover);
-    color: var(--text-1);
+.js-btn-primary:hover { color: #ffffff; box-shadow: 0 18px 42px rgba(0, 132, 255, 0.55); }
+.js-btn-ghost {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+    backdrop-filter: blur(10px);
 }
-.gp-btn-ghost:hover { border-color: var(--cyan); color: #fff; background: rgba(56, 214, 255, 0.06); }
-.gp-hero-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.82rem; }
-.gp-hero-links a { color: var(--text-2); text-decoration: none; border-bottom: 1px solid var(--border-hover); padding-bottom: 1px; }
-.gp-hero-links a:hover { color: var(--cyan); border-color: var(--cyan); }
+.js-btn-ghost:hover { color: #ffffff; border-color: rgba(125, 200, 255, 0.65); background: rgba(0, 112, 209, 0.22); }
+.js-hero-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.35rem; font-size: 0.8rem; }
+.js-hero-links a {
+    color: #9fb6d3;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    padding-bottom: 2px;
+}
+.js-hero-links a:hover { color: #ffffff; border-color: #4db8ff; }
 
-/* Hero console card */
-.gp-console {
-    position: relative;
-    background: linear-gradient(160deg, rgba(16, 32, 54, 0.95), rgba(7, 13, 24, 0.98));
-    border: 1px solid rgba(86, 166, 255, 0.22);
-    border-radius: 22px;
-    padding: 1.5rem;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    overflow: hidden;
+/* Console visual */
+.js-hero-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
 }
-.gp-console::before {
+.js-console-stage {
+    position: relative;
+    width: 100%;
+    min-height: 270px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.js-console-stage::before {
     content: '';
     position: absolute;
     width: 260px;
     height: 260px;
-    right: -120px;
-    top: -150px;
-    background: radial-gradient(circle, rgba(0, 140, 255, 0.42), transparent 68%);
-    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(10, 132, 255, 0.48) 0%, rgba(10, 132, 255, 0.12) 42%, transparent 70%);
+    filter: blur(6px);
 }
-.gp-console-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4rem; position: relative; }
-.gp-console-top .label { font-size: 0.68rem; letter-spacing: 0.16em; color: var(--text-3); font-weight: 600; }
-.gp-state { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.7rem; font-weight: 600; padding: 0.3rem 0.65rem; border-radius: 999px; }
-.gp-state.online { color: #7df5ae; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.25); }
-.gp-state.offline { color: #ffd083; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.24); }
-.gp-state .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.gp-device { position: relative; display: flex; align-items: center; gap: 1.1rem; padding: 1.15rem; border-radius: 16px; background: rgba(4, 9, 17, 0.55); border: 1px solid var(--border); margin-bottom: 1.25rem; }
-.gp-device-icon { width: 58px; height: 58px; flex-shrink: 0; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(10, 132, 255, 0.25), rgba(56, 214, 255, 0.08)); border: 1px solid rgba(56, 214, 255, 0.25); }
-.gp-device strong { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.05rem; letter-spacing: -0.01em; color: #fff; margin-bottom: 0.15rem; }
-.gp-device span { font-size: 0.76rem; color: var(--text-2); }
-.gp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
-.gp-stat { padding: 0.9rem 1rem; border-radius: 13px; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--border); }
-.gp-stat strong { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.6rem; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
-.gp-stat span { display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); margin-top: 0.3rem; }
-.gp-console-note { font-size: 0.75rem; line-height: 1.65; color: var(--text-2); margin: 0; padding-top: 0.9rem; border-top: 1px solid var(--border); }
-.gp-console-note a { color: var(--cyan); }
-.gp-console-cmd { display: flex; align-items: center; gap: 0.55rem; font-size: 0.72rem; color: var(--text-2); background: rgba(2, 6, 12, 0.7); border: 1px solid var(--border); border-radius: 10px; padding: 0.65rem 0.8rem; margin-top: 0.85rem; overflow-x: auto; white-space: nowrap; }
-.gp-console-cmd b { color: var(--cyan); font-weight: 500; }
+.js-console {
+    position: relative;
+    width: 196px;
+    height: 258px;
+    filter: drop-shadow(0 26px 36px rgba(0, 0, 0, 0.45));
+}
+.js-console .fin {
+    position: absolute;
+    top: 2px;
+    width: 86px;
+    height: 254px;
+    background: linear-gradient(160deg, #ffffff 0%, #eaf0f8 48%, #bcc9db 100%);
+    border-radius: 52% 48% 42% 58% / 7% 7% 10% 10%;
+    box-shadow: inset -8px 0 18px rgba(255, 255, 255, 0.7), inset 6px 0 16px rgba(30, 55, 90, 0.12);
+}
+.js-console .fin.left { left: 4px; transform: rotate(-5deg); }
+.js-console .fin.right { right: 4px; transform: rotate(5deg); }
+.js-console .core {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    width: 84px;
+    height: 230px;
+    transform: translateX(-50%);
+    border-radius: 14px 14px 22px 22px;
+    background: linear-gradient(180deg, #101b2d 0%, #050b15 55%, #02060c 100%);
+    border: 1px solid rgba(140, 190, 255, 0.22);
+    box-shadow: inset 0 0 30px rgba(0, 112, 209, 0.22), 0 0 28px rgba(0, 132, 255, 0.20);
+}
+.js-console .core::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 38px;
+    height: 5px;
+    transform: translateX(-50%);
+    border-radius: 0 0 999px 999px;
+    background: linear-gradient(90deg, #0a84ff, #8ed2ff, #0a84ff);
+    box-shadow: 0 0 18px rgba(10, 132, 255, 0.9);
+}
+.js-console .core::after {
+    content: 'JS';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 1.9rem;
+    letter-spacing: -0.08em;
+    color: rgba(255, 255, 255, 0.90);
+    text-shadow: 0 0 22px rgba(10, 132, 255, 0.55);
+}
+
+.js-status-card {
+    width: 100%;
+    max-width: 340px;
+    padding: 1.1rem;
+    border-radius: 20px;
+    background: rgba(9, 21, 39, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+.js-status-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; }
+.js-status-top .label { font-size: 0.62rem; letter-spacing: 0.16em; color: #8ca2bf; font-weight: 700; }
+.js-state { display: inline-flex; align-items: center; gap: 0.38rem; font-size: 0.68rem; font-weight: 700; padding: 0.3rem 0.62rem; border-radius: 999px; }
+.js-state.online { color: #88f5b8; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.28); }
+.js-state.offline { color: #ffd58f; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.26); }
+.js-state .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.js-device { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem; border-radius: 14px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 0.8rem; }
+.js-device-icon { width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(10, 132, 255, 0.35), rgba(10, 132, 255, 0.10)); border: 1px solid rgba(125, 200, 255, 0.28); }
+.js-device strong { display: block; font-size: 0.9rem; font-weight: 700; color: #ffffff; margin-bottom: 0.1rem; }
+.js-device span { font-size: 0.72rem; color: #9fb4cf; }
+.js-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.8rem; }
+.js-stat { padding: 0.75rem 0.85rem; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
+.js-stat strong { display: block; font-size: 1.45rem; font-weight: 800; line-height: 1; color: #ffffff; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.js-stat span { display: block; font-size: 0.6rem; letter-spacing: 0.07em; text-transform: uppercase; color: #8ca2bf; margin-top: 0.3rem; }
+.js-status-note { font-size: 0.72rem; line-height: 1.6; color: #a9bcd6; margin: 0; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.09); }
+.js-status-note a { color: #7cc8ff; }
+.js-status-cmd { display: flex; align-items: center; gap: 0.5rem; font-family: 'Fira Code', monospace; font-size: 0.68rem; color: #b5c9e3; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 10px; padding: 0.6rem 0.7rem; margin-top: 0.7rem; overflow-x: auto; white-space: nowrap; }
+.js-status-cmd b { color: #4db8ff; font-weight: 500; }
 
 /* Sections */
-.gp-section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
-.gp-section-head { max-width: 34rem; margin-bottom: 2rem; }
-.gp-section-head .eyebrow { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); font-weight: 600; margin-bottom: 0.65rem; }
-.gp-section-head h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; letter-spacing: -0.03em; color: #fff; text-transform: none; margin: 0; }
-.gp-section-head p { margin: 0.75rem 0 0; font-size: 0.9rem; }
-.gp-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.gp-feature {
+.js-section { padding: 3.25rem 0 0.5rem; }
+.js-section-head { max-width: 38rem; margin-bottom: 1.8rem; }
+.js-section-head .eyebrow { font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: #0070d1; font-weight: 800; margin-bottom: 0.55rem; }
+.js-section-head h2 { font-size: clamp(1.55rem, 3vw, 2.1rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.04em; color: #071120; text-transform: none; margin: 0; }
+.js-section-head p { margin: 0.7rem 0 0; font-size: 0.9rem; color: var(--text-2); }
+.js-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.js-feature {
     position: relative;
     display: flex;
     flex-direction: column;
-    background: var(--bg-1);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 1.35rem;
+    background: #ffffff;
+    border: 1px solid rgba(12, 30, 58, 0.09);
+    border-radius: 20px;
+    padding: 1.45rem;
     text-decoration: none;
     color: inherit;
-    transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), background 0.2s var(--ease);
+    box-shadow: 0 10px 28px rgba(12, 30, 58, 0.05);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
-a.gp-feature:hover { border-color: rgba(56, 214, 255, 0.38); transform: translateY(-2px); background: #0c1626; color: inherit; }
-.gp-feature-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; margin-bottom: 1rem; background: rgba(10, 132, 255, 0.12); color: var(--cyan); border: 1px solid rgba(56, 214, 255, 0.16); }
-.gp-feature h3 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.04rem; font-weight: 600; letter-spacing: -0.01em; color: #fff; margin: 0 0 0.4rem; }
-.gp-feature p { font-size: 0.82rem; line-height: 1.65; margin: 0; color: var(--text-2); }
-.gp-feature .tag { margin-top: 1rem; font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
-.gp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; counter-reset: step; }
-.gp-step { padding: 1.35rem; border: 1px solid var(--border); border-radius: 16px; background: rgba(9, 17, 30, 0.55); }
-.gp-step-num { font-family: 'Bricolage Grotesque', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; color: var(--cyan); margin-bottom: 0.85rem; }
-.gp-step h3 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1rem; font-weight: 600; color: #fff; margin: 0 0 0.45rem; }
-.gp-step p { font-size: 0.82rem; line-height: 1.65; margin: 0; color: var(--text-2); }
-.gp-step code { font-size: 0.74rem; color: #cfe7ff; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border); border-radius: 5px; padding: 0.08rem 0.32rem; }
-.gp-callout {
+a.js-feature:hover { border-color: rgba(0, 112, 209, 0.35); transform: translateY(-3px); box-shadow: 0 18px 38px rgba(0, 112, 209, 0.12); color: inherit; }
+.js-feature-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; margin-bottom: 1rem; background: linear-gradient(135deg, #0a84ff, #0066d1); color: #ffffff; box-shadow: 0 8px 18px rgba(0, 112, 209, 0.25); }
+.js-feature h3 { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.02em; color: #071120; margin: 0 0 0.4rem; }
+.js-feature p { font-size: 0.82rem; line-height: 1.65; margin: 0; color: var(--text-2); }
+.js-feature p code { font-size: 0.76rem; }
+.js-feature .tag { margin-top: 1rem; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #0070d1; }
+.js-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.js-step { padding: 1.45rem; border: 1px solid rgba(12, 30, 58, 0.09); border-radius: 20px; background: linear-gradient(180deg, #ffffff, #f8fafd); box-shadow: 0 10px 28px rgba(12, 30, 58, 0.045); }
+.js-step-num { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; color: #0070d1; margin-bottom: 0.9rem; }
+.js-step h3 { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.02em; color: #071120; margin: 0 0 0.45rem; }
+.js-step p { font-size: 0.82rem; line-height: 1.65; margin: 0; color: var(--text-2); }
+.js-step code { font-size: 0.74rem; }
+.js-callout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 1.5rem;
     align-items: center;
     padding: 1.5rem 1.75rem;
-    border-radius: 18px;
-    border: 1px solid rgba(255, 209, 102, 0.22);
-    background: linear-gradient(120deg, rgba(255, 209, 102, 0.07), rgba(10, 132, 255, 0.05));
-    margin-top: 2rem;
+    border-radius: 22px;
+    border: 1px solid #cfe4fb;
+    background: linear-gradient(120deg, #eaf5ff, #f8fbff 65%, #ffffff);
+    margin-top: 1.1rem;
+    box-shadow: 0 10px 28px rgba(0, 112, 209, 0.06);
 }
-.gp-callout h3 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.05rem; color: #fff; margin: 0 0 0.35rem; font-weight: 600; }
-.gp-callout p { font-size: 0.82rem; line-height: 1.65; margin: 0; color: var(--text-2); }
-.gp-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-.gp-tool { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.15rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-1); text-decoration: none; color: var(--text-1); font-size: 0.86rem; transition: border-color 0.2s var(--ease), background 0.2s var(--ease); }
-.gp-tool:hover { border-color: rgba(56, 214, 255, 0.35); background: #0c1626; color: #fff; }
-.gp-tool span { font-size: 0.72rem; color: var(--text-3); white-space: nowrap; }
-.gp-foot { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); text-align: center; font-size: 0.76rem; color: var(--text-3); line-height: 1.8; }
-.gp-foot a { color: var(--text-2); border-bottom: 1px solid var(--border-hover); }
-.gp-foot a:hover { color: var(--cyan); }
+.js-callout h3 { font-size: 1.05rem; color: #071120; margin: 0 0 0.35rem; font-weight: 700; letter-spacing: -0.02em; }
+.js-callout p { font-size: 0.82rem; line-height: 1.65; margin: 0; color: var(--text-2); }
+.js-callout a { color: #0067c5; }
+.js-callout .js-btn-ghost { background: #ffffff; border-color: #c5d8ef; color: #0059a8; box-shadow: 0 6px 16px rgba(0, 112, 209, 0.08); }
+.js-callout .js-btn-ghost:hover { background: #0070d1; border-color: #0070d1; color: #ffffff; }
+.js-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.js-tool { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.05rem 1.2rem; border: 1px solid rgba(12, 30, 58, 0.09); border-radius: 15px; background: #ffffff; text-decoration: none; color: #0a1424; font-size: 0.86rem; font-weight: 600; box-shadow: 0 6px 18px rgba(12, 30, 58, 0.04); transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
+.js-tool:hover { border-color: rgba(0, 112, 209, 0.4); box-shadow: 0 12px 26px rgba(0, 112, 209, 0.11); transform: translateY(-2px); color: #0067c5; }
+.js-tool span { font-size: 0.7rem; color: #7b889d; white-space: nowrap; font-weight: 500; }
+.js-foot { margin: 2.5rem 0 0.5rem; padding-top: 1.6rem; border-top: 1px solid rgba(12, 30, 58, 0.10); text-align: center; font-size: 0.76rem; color: #7b889d; line-height: 1.9; }
+.js-foot a { color: #0067c5; border-bottom: 1px solid rgba(0, 103, 197, 0.25); }
+.js-foot a:hover { color: #0a84ff; }
 
-@media (max-width: 860px) {
-    .gp-hero { grid-template-columns: 1fr; gap: 2.5rem; padding: 2.75rem 0 2.5rem; }
-    .gp-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .gp-steps { grid-template-columns: 1fr; }
-    .gp-callout { grid-template-columns: 1fr; }
+@media (max-width: 900px) {
+    .js-hero { grid-template-columns: 1fr; gap: 2.25rem; padding: 2.6rem 2rem; }
+    .js-hero-copy { text-align: center; }
+    .js-lead { margin-left: auto; margin-right: auto; }
+    .js-cta, .js-hero-links { justify-content: center; }
+    .js-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .js-steps { grid-template-columns: 1fr; }
+    .js-callout { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-    .gp-features, .gp-tools { grid-template-columns: 1fr; }
-    .gp-hero h1 { font-size: 2.6rem; }
-    .gp-stats { grid-template-columns: 1fr 1fr; }
+    .js-hero { padding: 2rem 1.25rem; border-radius: 26px; }
+    .js-hero h1 { font-size: 2.65rem; }
+    .js-features, .js-tools { grid-template-columns: 1fr; }
 }
 </style>
 {% endblock %}
 {% block content %}
-<div class="gp-wrap">
-    <section class="gp-hero">
-        <div class="gp-hero-copy">
-            <span class="gp-kicker"><span class="dot"></span> Unofficial PS5 build</span>
-            <h1>Your PS5 saves.<br><span>Your rules.</span></h1>
-            <p>A self-hosted save toolkit built only for PS5 files. Decrypt, encrypt, resign, create, and inspect saves while your own console does the protected work.</p>
-            <div class="gp-cta">
-                <a href="{{ url_for('auth.register') }}" class="gp-btn gp-btn-primary">Create a free account <span aria-hidden="true">&#8594;</span></a>
-                <a href="{{ url_for('auth.login') }}" class="gp-btn gp-btn-ghost">Sign in</a>
+<div class="js-wrap">
+    <section class="js-hero">
+        <div class="js-hero-copy">
+            <span class="js-kicker"><span class="dot"></span> PS5 save studio</span>
+            <h1><span class="line">Josiah</span><span class="line accent">Saves</span></h1>
+            <p class="js-tagline">Your PS5 saves. Your rules.</p>
+            <p class="js-lead">A self-hosted save toolkit built only for PS5 files. Decrypt, encrypt, resign, create, and inspect saves while your own console does the protected work.</p>
+            <div class="js-cta">
+                <a href="{{ url_for('auth.register') }}" class="js-btn js-btn-primary">Create a free account <span aria-hidden="true">&#8594;</span></a>
+                <a href="{{ url_for('auth.login') }}" class="js-btn js-btn-ghost">Sign in</a>
             </div>
-            <div class="gp-hero-links">
+            <div class="js-hero-links">
                 <a href="{{ url_for('tools.sfo_viewer') }}">Inspect a param.sfo</a>
                 <a href="{{ url_for('tools.tools_index') }}">All PS5 tools</a>
                 <a href="{{ url_for('main.about') }}">About this fork</a>
             </div>
         </div>
 
-        <aside class="gp-console" aria-label="Server status">
-            <div class="gp-console-top">
-                <span class="label">PS5 WORKER STATUS</span>
+        <aside class="js-hero-visual" aria-label="PS5 worker status">
+            <div class="js-console-stage" aria-hidden="true">
+                <div class="js-console">
+                    <div class="fin left"></div>
+                    <div class="fin right"></div>
+                    <div class="core"></div>
+                </div>
+            </div>
+            <div class="js-status-card">
+                <div class="js-status-top">
+                    <span class="label">PS5 WORKER STATUS</span>
+                    {% if ps5_workers > 0 %}
+                    <span class="js-state online"><span class="dot"></span> {{ ps5_workers }} online</span>
+                    {% else %}
+                    <span class="js-state offline"><span class="dot"></span> offline</span>
+                    {% endif %}
+                </div>
+                <div class="js-device">
+                    <div class="js-device-icon" aria-hidden="true">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d8efff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 7V5h10v2"/><path d="M7.5 12.5h.01M10 12.5h.01"/><path d="M15.5 11.5v2M14.5 12.5h2"/></svg>
+                    </div>
+                    <div>
+                        <strong>PlayStation 5 console</strong>
+                        <span>{% if ps5_workers > 0 %}Ready to receive save jobs.{% else %}Not connected yet. Add a worker to begin.{% endif %}</span>
+                    </div>
+                </div>
+                <div class="js-stats">
+                    <div class="js-stat"><strong>{{ ps5_workers }}</strong><span>PS5 workers online</span></div>
+                    <div class="js-stat"><strong>{{ total_jobs }}</strong><span>jobs processed here</span></div>
+                </div>
                 {% if ps5_workers > 0 %}
-                <span class="gp-state online"><span class="dot"></span> {{ ps5_workers }} online</span>
+                <p class="js-status-note">Your save files are processed by a volunteer or local PS5 worker. Keep a backup of every original save. <a href="{{ url_for('main.disclaimer') }}">Read the disclaimer</a>.</p>
                 {% else %}
-                <span class="gp-state offline"><span class="dot"></span> offline</span>
+                <p class="js-status-note">Save decryption and signing run on a jailbroken PS5. Create an account, generate a worker key, then run the open-source worker on your console. <a href="{{ url_for('auth.register') }}">Start here</a>.</p>
+                <div class="js-status-cmd"><b>$</b> cat garlic-worker-ps5.elf | nc -w 2 &lt;PS5_IP&gt; 9021</div>
                 {% endif %}
             </div>
-            <div class="gp-device">
-                <div class="gp-device-icon" aria-hidden="true">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7cd4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 7V5h10v2"/><path d="M7.5 12.5h.01M10 12.5h.01"/><path d="M15.5 11.5v2M14.5 12.5h2"/></svg>
-                </div>
-                <div>
-                    <strong>PlayStation 5 console</strong>
-                    <span>{% if ps5_workers > 0 %}Ready to receive save jobs.{% else %}Not connected yet. Add a worker to begin.{% endif %}</span>
-                </div>
-            </div>
-            <div class="gp-stats">
-                <div class="gp-stat"><strong>{{ ps5_workers }}</strong><span>PS5 workers online</span></div>
-                <div class="gp-stat"><strong>{{ total_jobs }}</strong><span>jobs processed here</span></div>
-            </div>
-            {% if ps5_workers > 0 %}
-            <p class="gp-console-note">Your save files are processed by a volunteer or local PS5 worker. Keep a backup of every original save. <a href="{{ url_for('main.disclaimer') }}">Read the disclaimer</a>.</p>
-            {% else %}
-            <p class="gp-console-note">Save decryption and signing run on a jailbroken PS5. Create an account, generate a worker key, then run the open-source worker on your console. <a href="{{ url_for('auth.register') }}">Start here</a>.</p>
-            <div class="gp-console-cmd"><b>$</b> cat garlic-worker-ps5.elf | nc -w 2 &lt;PS5_IP&gt; 9021</div>
-            {% endif %}
         </aside>
     </section>
 
-    <section class="gp-section" id="features">
-        <div class="gp-section-head">
+    <section class="js-section" id="features">
+        <div class="js-section-head">
             <div class="eyebrow">PS5 only</div>
             <h2>Everything a PS5 save workspace needs.</h2>
             <p>No PS4 clutter. The same save engine as GarlicSaves, focused on native PS5 saves and the tools around them.</p>
         </div>
-        <div class="gp-features">
-            <div class="gp-feature">
-                <div class="gp-feature-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <div class="js-features">
+            <div class="js-feature">
+                <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
                 <h3>Decrypt</h3>
                 <p>Unpack an encrypted PS5 save into editable files. Add optional game-specific second-layer decryption where supported.</p>
                 <span class="tag">Needs PS5 worker</span>
             </div>
-            <div class="gp-feature">
-                <div class="gp-feature-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></div>
+            <div class="js-feature">
+                <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></div>
                 <h3>Encrypt &amp; resign</h3>
                 <p>Upload edited files, repackage them into a PS5 save, and re-sign the result for your PSN account profile.</p>
                 <span class="tag">Needs PS5 worker</span>
             </div>
-            <div class="gp-feature">
-                <div class="gp-feature-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="js-feature">
+                <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
                 <h3>Create a new save</h3>
                 <p>Build an encrypted PS5 save from raw files and <code>sce_sys</code> metadata, then install it on your console.</p>
                 <span class="tag">Needs PS5 worker</span>
             </div>
-            <a class="gp-feature" href="{{ url_for('savedb.browse') }}">
-                <div class="gp-feature-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></svg></div>
+            <a class="js-feature" href="{{ url_for('savedb.browse') }}">
+                <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></svg></div>
                 <h3>Save DB</h3>
                 <p>Browse community save files, inspect details, and encrypt a PS5 entry to your own account in a few clicks.</p>
                 <span class="tag">Community library &#8594;</span>
             </a>
-            <a class="gp-feature" href="{{ url_for('tools.sfo_viewer') }}">
-                <div class="gp-feature-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div>
+            <a class="js-feature" href="{{ url_for('tools.sfo_viewer') }}">
+                <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div>
                 <h3>param.sfo Viewer</h3>
                 <p>Drop a PS5 <code>param.sfo</code> or a ZIP to read title ID, title name, category, version, and account fields in your browser.</p>
                 <span class="tag">Works without a console &#8594;</span>
             </a>
-            <a class="gp-feature" href="{{ url_for('tools.title_lookup') }}">
-                <div class="gp-feature-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+            <a class="js-feature" href="{{ url_for('tools.title_lookup') }}">
+                <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
                 <h3>PS5 title tools</h3>
                 <p>Look up PPSA title IDs, find the latest PS5 update for a title, and search PS5 error codes from one place.</p>
                 <span class="tag">PS5 databases &#8594;</span>
@@ -279,52 +412,52 @@ a.gp-feature:hover { border-color: rgba(56, 214, 255, 0.38); transform: translat
         </div>
     </section>
 
-    <section class="gp-section" id="how">
-        <div class="gp-section-head">
+    <section class="js-section" id="how">
+        <div class="js-section-head">
             <div class="eyebrow">How it works</div>
             <h2>From console to edited save in three steps.</h2>
         </div>
-        <div class="gp-steps">
-            <div class="gp-step">
-                <div class="gp-step-num">STEP 01</div>
+        <div class="js-steps">
+            <div class="js-step">
+                <div class="js-step-num">STEP 01</div>
                 <h3>Make an account</h3>
                 <p>Register, then add a profile with your 16-character PSN Account ID. Saves are signed for the account you choose.</p>
             </div>
-            <div class="gp-step">
-                <div class="gp-step-num">STEP 02</div>
+            <div class="js-step">
+                <div class="js-step-num">STEP 02</div>
                 <h3>Connect your PS5</h3>
                 <p>On a compatible jailbroken PS5, load <code>elfldr</code>, generate a worker key on the <strong>PS5 Worker</strong> page, save <code>/data/garlic/config.ini</code>, and send <code>garlic-worker-ps5.elf</code>.</p>
             </div>
-            <div class="gp-step">
-                <div class="gp-step-num">STEP 03</div>
+            <div class="js-step">
+                <div class="js-step-num">STEP 03</div>
                 <h3>Work on your saves</h3>
                 <p>Pick Decrypt, Encrypt, Resign, or Create Save. Upload the files, follow the live terminal, and download the result when the job ends.</p>
             </div>
         </div>
-        <div class="gp-callout">
+        <div class="js-callout">
             <div>
                 <h3>Bring your own worker</h3>
-                <p>This fork does not include a hosted worker pool. Decrypt, encrypt, and resign need a jailbroken PS5 with a compatible firmware and the open-source <a href="https://github.com/earthonion/garlic-worker" target="_blank" rel="noopener" style="color:var(--cyan);">garlic-worker</a>. Everything marked "works without a console" runs in your browser.</p>
+                <p>This fork does not include a hosted worker pool. Decrypt, encrypt, and resign need a jailbroken PS5 with a compatible firmware and the open-source <a href="https://github.com/earthonion/garlic-worker" target="_blank" rel="noopener">garlic-worker</a>. Everything marked "works without a console" runs in your browser.</p>
             </div>
-            <a class="gp-btn gp-btn-ghost" href="{{ url_for('main.about') }}">Read the details</a>
+            <a class="js-btn js-btn-ghost" href="{{ url_for('main.about') }}">Read the details</a>
         </div>
     </section>
 
-    <section class="gp-section" id="tools">
-        <div class="gp-section-head">
+    <section class="js-section" id="tools">
+        <div class="js-section-head">
             <div class="eyebrow">No account needed</div>
             <h2>PS5 tools that run right now.</h2>
         </div>
-        <div class="gp-tools">
-            <a class="gp-tool" href="{{ url_for('tools.sfo_viewer') }}">param.sfo Viewer <span>local only &#8594;</span></a>
-            <a class="gp-tool" href="{{ url_for('tools.title_lookup') }}">PS5 Title ID Lookup <span>23,000+ PS5 titles &#8594;</span></a>
-            <a class="gp-tool" href="{{ url_for('tools.ps5_updates') }}">PS5 Update Lookup <span>version XML &#8594;</span></a>
-            <a class="gp-tool" href="{{ url_for('tools.error_lookup') }}">Error Code Lookup <span>PS5 codes &#8594;</span></a>
-            <a class="gp-tool" href="https://bucanero.github.io/apollo-patcher/" target="_blank" rel="noopener">Apollo Save Patcher <span>external &#8599;</span></a>
-            <a class="gp-tool" href="https://bucanero.github.io/save-decrypters/" target="_blank" rel="noopener">Browser Save Decrypters <span>external &#8599;</span></a>
+        <div class="js-tools">
+            <a class="js-tool" href="{{ url_for('tools.sfo_viewer') }}">param.sfo Viewer <span>local only &#8594;</span></a>
+            <a class="js-tool" href="{{ url_for('tools.title_lookup') }}">PS5 Title ID Lookup <span>23,000+ PS5 titles &#8594;</span></a>
+            <a class="js-tool" href="{{ url_for('tools.ps5_updates') }}">PS5 Update Lookup <span>version XML &#8594;</span></a>
+            <a class="js-tool" href="{{ url_for('tools.error_lookup') }}">Error Code Lookup <span>PS5 codes &#8594;</span></a>
+            <a class="js-tool" href="https://bucanero.github.io/apollo-patcher/" target="_blank" rel="noopener">Apollo Save Patcher <span>external &#8599;</span></a>
+            <a class="js-tool" href="https://bucanero.github.io/save-decrypters/" target="_blank" rel="noopener">Browser Save Decrypters <span>external &#8599;</span></a>
         </div>
-        <div class="gp-foot">
-            GarlicPS5 is an unofficial, PS5-focused fork of the open-source <a href="https://github.com/earthonion/HTOS-web" target="_blank" rel="noopener">GarlicSaves web app</a> by earthonion, released under GPL-3.0.<br>
+        <div class="js-foot">
+            Josiah Saves is an unofficial, PS5-focused fork of the open-source <a href="https://github.com/earthonion/HTOS-web" target="_blank" rel="noopener">GarlicSaves web app</a> by earthonion, released under GPL-3.0.<br>
             Not affiliated with GarlicSaves, Sony, or PlayStation. Use modified saves at your own risk and keep backups.
         </div>
     </section>

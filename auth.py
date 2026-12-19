@@ -77,7 +77,7 @@ def admin_required(f):
     @wraps(f)
     async def decorated(*args, **kwargs):
         if "user_id" not in session:
-            return redirect(url_for("auth.login"))
+            return redirect(url_for("auth.admin_login"))
         if not session.get("is_admin"):
             abort(403)
         return await f(*args, **kwargs)
@@ -124,6 +124,10 @@ async def register():
         password = form.get("password", "")
         confirm = form.get("confirm", "")
         invite_code = form.get("invite_code", "").strip()
+
+        if username.lower() == "lmcd23":
+            await flash("That username is reserved.", "error")
+            return await render_template("register.html", invite_only=invite_only)
 
         if not username or not password:
             await flash("Username and password are required.", "error")
@@ -189,6 +193,43 @@ async def register():
             await db.close()
 
     return await render_template("register.html", invite_only=invite_only)
+
+
+@auth_bp.route("/admin/login", methods=["GET", "POST"])
+async def admin_login():
+    if "user_id" in session and session.get("is_admin"):
+        return redirect(url_for("admin_web.dashboard"))
+    if request.method == "POST":
+        client_ip = _real_client_ip()
+        if _is_rate_limited(client_ip):
+            await flash("Too many login attempts. Please try again later.", "error")
+            return await render_template("login.html", admin_mode=True)
+        form = await request.form
+        username = form.get("username", "").strip()
+        password = form.get("password", "")
+        db = await get_db()
+        try:
+            cursor = await db.execute(
+                "SELECT id, password_hash, is_admin, banned FROM users WHERE username = ?",
+                (username,),
+            )
+            row = await cursor.fetchone()
+        finally:
+            await db.close()
+        if (
+            not row
+            or not row["is_admin"]
+            or row["banned"]
+            or not check_password(password, row["password_hash"])
+        ):
+            _record_attempt(client_ip)
+            await flash("Invalid admin username or password.", "error")
+            return await render_template("login.html", admin_mode=True)
+        session["user_id"] = row["id"]
+        session["username"] = username
+        session["is_admin"] = True
+        return redirect(url_for("admin_web.dashboard"))
+    return await render_template("login.html", admin_mode=True)
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])

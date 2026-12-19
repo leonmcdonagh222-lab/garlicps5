@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=ps5">
-    <title>GarlicPS5 — {% block title %}Home{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}GarlicPS5 is a self-hosted, PS5-only save toolkit: decrypt, encrypt, resign, create, and inspect PS5 saves with your own console as the worker.{% endblock %}">
-    <meta property="og:site_name" content="GarlicPS5">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=josiah-2">
+    <meta name="theme-color" content="#040b16">
+    <title>Josiah Saves — {% block title %}Home{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Josiah Saves is a self-hosted, PS5-only save toolkit: decrypt, encrypt, resign, create, and inspect PS5 saves with your own console as the worker.{% endblock %}">
+    <meta property="og:site_name" content="Josiah Saves">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{% block og_title %}GarlicPS5 — PS5 save studio{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}JOSIAH SAVES — PS5 save studio{% endblock %}">
     <meta property="og:description" content="{{ self.meta_description() }}">
     <meta property="og:url" content="{% block og_url %}{{ request.url }}{% endblock %}">
     <meta name="twitter:card" content="summary">
@@ -16,9 +17,9 @@
     <meta name="twitter:description" content="{{ self.meta_description() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=ps5-1">
-    <link rel="stylesheet" href="{{ url_for('static', filename='ps5.css') }}?v=ps5-1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=josiah-2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ps5.css') }}?v=josiah-2">
     {% block extra_head %}{% endblock %}
     <style>
     .chunked-progress-wrapper { margin-top: 0.5rem; }
@@ -30,32 +31,33 @@
 </head>
 <body>
     {% if session.get('user_id') %}
+    {% set p = request.path %}
     <nav class="sidebar">
         <div class="nav-header">
-            <div class="nav-brand"><img src="{{ url_for('static', filename='favicon.svg') }}?v=ps5" alt="" style="height:1.5em;vertical-align:middle;margin-right:0.4em;">Garlic<span class="brand-accent">PS5</span></div>
+            <a class="nav-brand" href="{{ url_for('main.dashboard') }}"><img src="{{ url_for('static', filename='favicon.svg') }}?v=josiah-2" alt="Josiah Saves">Josiah<span class="brand-accent">Saves</span></a>
             <button type="button" class="hamburger" id="hamburger" aria-label="Menu">
                 <span></span><span></span><span></span>
             </button>
         </div>
         <div class="nav-collapse" id="nav-collapse">
             <div class="nav-links">
-                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('main.dashboard') }}" class="{% if p == url_for('main.dashboard') %}active{% endif %}">Dashboard</a>
 
                 <div class="nav-label">PS5 operations</div>
                 {% if ps5_workers > 0 %}
-                <a href="{{ url_for('decrypt.decrypt') }}">Decrypt</a>
-                <a href="{{ url_for('encrypt.encrypt') }}">Encrypt</a>
-                <a href="{{ url_for('resign.resign') }}">Resign</a>
-                <a href="{{ url_for('createsave.createsave') }}">Create Save</a>
+                <a href="{{ url_for('decrypt.decrypt') }}" class="{% if p == url_for('decrypt.decrypt') %}active{% endif %}">Decrypt</a>
+                <a href="{{ url_for('encrypt.encrypt') }}" class="{% if p == url_for('encrypt.encrypt') %}active{% endif %}">Encrypt</a>
+                <a href="{{ url_for('resign.resign') }}" class="{% if p == url_for('resign.resign') %}active{% endif %}">Resign</a>
+                <a href="{{ url_for('createsave.createsave') }}" class="{% if p == url_for('createsave.createsave') %}active{% endif %}">Create Save</a>
                 {% else %}
                 <span class="nav-muted">Connect a PS5 worker to unlock</span>
                 {% endif %}
-                <a href="{{ url_for('contribute.contribute') }}">PS5 Worker</a>
+                <a href="{{ url_for('contribute.contribute') }}" class="{% if p == url_for('contribute.contribute') %}active{% endif %}">PS5 Worker</a>
 
                 <div class="nav-label">Library</div>
-                <a href="{{ url_for('savedb.browse') }}">Save DB</a>
+                <a href="{{ url_for('savedb.browse') }}" class="{% if p == url_for('savedb.browse') %}active{% endif %}">Save DB</a>
 
-                <div class="nav-submenu">
+                <div class="nav-submenu{% if p.startswith('/tools') or p.startswith('/saveeditor') %} open{% endif %}">
                     <a href="#" class="nav-submenu-toggle" onclick="event.preventDefault();this.parentElement.classList.toggle('open')">PS5 Tools <span class="nav-chevron"></span></a>
                     <div class="nav-submenu-items">
                         <a href="{{ url_for('tools.title_lookup') }}">Title ID Lookup</a>
@@ -68,7 +70,7 @@
                 </div>
 
                 <div class="nav-label">Help</div>
-                <a href="{{ url_for('main.about') }}">About &amp; credit</a>
+                <a href="{{ url_for('main.about') }}" class="{% if p == url_for('main.about') %}active{% endif %}">About &amp; credit</a>
                 {% if session.get('is_admin') %}
                 <a href="{{ url_for('admin_web.dashboard') }}">Admin</a>
                 {% endif %}
@@ -87,10 +89,10 @@
     </nav>
     {% else %}
     <nav class="topbar">
-        <a class="nav-brand" href="{{ url_for('main.index') }}"><img src="{{ url_for('static', filename='favicon.svg') }}?v=ps5" alt="" style="height:1.5em;vertical-align:middle;margin-right:0.4em;">Garlic<span class="brand-accent">PS5</span></a>
+        <a class="nav-brand" href="{{ url_for('main.index') }}"><img src="{{ url_for('static', filename='favicon.svg') }}?v=josiah-2" alt="Josiah Saves">Josiah<span class="brand-accent">Saves</span></a>
         <div class="topbar-btns">
             <div class="topbar-dropdown">
-                <a href="#" class="topbar-dropdown-toggle" onclick="event.preventDefault();this.parentElement.classList.toggle('open')" style="font-size:0.85rem; color:var(--text-2); text-decoration:none;">PS5 Tools <span class="nav-chevron"></span></a>
+                <a href="#" class="topbar-dropdown-toggle topbar-link" onclick="event.preventDefault();this.parentElement.classList.toggle('open')">PS5 Tools <span class="nav-chevron"></span></a>
                 <div class="topbar-dropdown-menu">
                     <a href="{{ url_for('tools.title_lookup') }}">PS5 Title ID Lookup</a>
                     <a href="{{ url_for('tools.ps5_updates') }}">PS5 Update Lookup</a>
@@ -99,7 +101,7 @@
                     <a href="https://bucanero.github.io/save-decrypters/" target="_blank" rel="noopener">Save Decrypters &#8599;</a>
                 </div>
             </div>
-            <a href="{{ url_for('main.about') }}" class="btn-about" style="font-size:0.85rem; color:var(--text-2); text-decoration:none;">About</a>
+            <a href="{{ url_for('main.about') }}" class="btn-about topbar-link">About</a>
             {% if not hide_signin %}<a href="{{ url_for('auth.login') }}" class="btn-signin">Sign In</a>{% endif %}
         </div>
     </nav>
@@ -153,7 +155,7 @@
 
     <footer>
         {% block footer_text %}
-        <p>GarlicPS5 · Unofficial PS5-focused fork of <a href="https://github.com/earthonion/HTOS-web" target="_blank" rel="noopener">GarlicSaves / HTOS-web</a> by earthonion · <a href="{{ url_for('main.disclaimer') }}">Disclaimer</a></p>
+        <p>Josiah Saves · Unofficial PS5-focused fork of <a href="https://github.com/earthonion/HTOS-web" target="_blank" rel="noopener">GarlicSaves / HTOS-web</a> by earthonion · <a href="{{ url_for('main.disclaimer') }}">Disclaimer</a></p>
         <p style="margin-top:0.35rem; font-size:0.72rem;">GPL-3.0 · Not affiliated with GarlicSaves, Sony, or PlayStation.</p>
         {% endblock %}
     </footer>

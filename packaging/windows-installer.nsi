@@ -1,20 +1,20 @@
-; GarlicPS5 per-user Windows installer (NSIS)
-; Build from the project root after PyInstaller created dist\GarlicPS5.exe:
+; Josiah Saves per-user Windows installer (NSIS)
+; Build from the project root after PyInstaller created dist\JosiahSaves.exe:
 ;   makensis packaging\windows-installer.nsi
 
 Unicode true
 
-; NSIS runs from the script folder, so the project root is one level up.
 !define ROOT ".."
-!define APP_NAME "GarlicPS5"
-!define APP_VERSION "1.0.0"
-!define APP_PUBLISHER "GarlicPS5"
-!define APP_EXE "GarlicPS5.exe"
-!define APP_REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\GarlicPS5"
-!define APP_DIR "$LOCALAPPDATA\Programs\GarlicPS5"
+!define APP_NAME "Josiah Saves"
+!define APP_ID "JosiahSaves"
+!define APP_VERSION "1.1.0"
+!define APP_PUBLISHER "Josiah Saves"
+!define APP_EXE "JosiahSaves.exe"
+!define APP_REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\JosiahSaves"
+!define APP_DIR "$LOCALAPPDATA\Programs\JosiahSaves"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "${ROOT}\release\GarlicPS5-Setup-${APP_VERSION}.exe"
+OutFile "${ROOT}\release\JosiahSaves-Setup-${APP_VERSION}.exe"
 InstallDir "${APP_DIR}"
 InstallDirRegKey HKCU "${APP_REG}" "InstallLocation"
 RequestExecutionLevel user
@@ -22,10 +22,10 @@ SetCompressor /SOLID lzma
 Icon "${ROOT}\packaging\icon.ico"
 UninstallIcon "${ROOT}\packaging\icon.ico"
 
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.1.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
-VIAddVersionKey "FileDescription" "GarlicPS5 installer"
+VIAddVersionKey "FileDescription" "Josiah Saves installer"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "LegalCopyright" "GPL-3.0"
 

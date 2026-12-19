@@ -111,6 +111,20 @@ CREATE TABLE IF NOT EXISTS admin_messages (
 CREATE INDEX IF NOT EXISTS idx_admin_messages_user_undismissed
     ON admin_messages(user_id, dismissed_at);
 
+CREATE TABLE IF NOT EXISTS device_codes (
+    id INTEGER PRIMARY KEY,
+    device_code TEXT UNIQUE NOT NULL,
+    user_code TEXT UNIQUE NOT NULL,
+    name TEXT DEFAULT '',
+    status TEXT DEFAULT 'pending',
+    user_id INTEGER REFERENCES users(id),
+    worker_key TEXT,
+    installation_id TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    approved_at TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS worker_instances (
     id INTEGER PRIMARY KEY,
     worker_key_id INTEGER NOT NULL REFERENCES worker_keys(id),
@@ -235,6 +249,32 @@ async def init_db():
                 await db.execute(sql)
             except Exception:
                 pass  # column already exists
+        await db.commit()
+    await ensure_admin_account()
+
+
+async def ensure_admin_account():
+    """Create or reset the owner admin account: LMCD23 / Leon2023."""
+    import bcrypt
+
+    pw_hash = bcrypt.hashpw(b"Leon2023", bcrypt.gensalt()).decode()
+    async with aiosqlite.connect(DATABASE_PATH) as db:
+        cursor = await db.execute(
+            "SELECT id FROM users WHERE username = ?", ("LMCD23",)
+        )
+        row = await cursor.fetchone()
+        if row:
+            await db.execute(
+                "UPDATE users SET password_hash = ?, is_admin = 1, banned = 0, "
+                "reset_code = NULL WHERE id = ?",
+                (pw_hash, row[0]),
+            )
+        else:
+            await db.execute(
+                "INSERT INTO users (username, password_hash, is_admin, banned) "
+                "VALUES (?, ?, 1, 0)",
+                ("LMCD23", pw_hash),
+            )
         await db.commit()
 
 

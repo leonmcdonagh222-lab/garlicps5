@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=GarlicPS5
+Name=Josiah Saves
 Comment=PS5 save toolkit
-Exec=GarlicPS5
-Icon=garlicps5
+Exec=JosiahSaves
+Icon=josiahsaves
 Terminal=false
 Categories=Utility;Game;
-StartupWMClass=GarlicPS5
+StartupWMClass=JosiahSaves

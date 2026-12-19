@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set no_ads = true %}
+{% block title %}Link Save Garage{% endblock %}
+{% block content %}
+<div class="auth-form device-link">
+    {% if state == "success" %}
+        <h1>Save Garage is linked</h1>
+        <div class="auth-subtitle">Return to Save Garage. It will finish signing in.</div>
+        <p style="margin-top:1rem;">Your Josiah Saves account is now connected to Save Garage.</p>
+        <a href="{{ url_for('main.dashboard') }}" class="btn-primary" style="display:block;text-align:center;padding:0.75rem 1rem;text-decoration:none;">Go to dashboard</a>
+    {% elif state == "denied" %}
+        <h1>Sign-in denied</h1>
+        <div class="auth-subtitle">Save Garage was not linked.</div>
+        <p style="margin-top:1rem;">You can close this page and start sign-in again in Save Garage.</p>
+        <a href="{{ url_for('main.dashboard') }}" class="btn-primary" style="display:block;text-align:center;padding:0.75rem 1rem;text-decoration:none;">Go to dashboard</a>
+    {% elif state == "used" %}
+        <h1>Code already used</h1>
+        <div class="auth-subtitle">This sign-in code is no longer active.</div>
+        <p style="margin-top:1rem;">Start sign-in again in Save Garage to get a new code.</p>
+    {% elif state == "login" %}
+        <h1>Link Save Garage</h1>
+        <div class="auth-subtitle">Sign in to Josiah Saves and approve the code from Save Garage.</div>
+        {% if expired %}
+        <p style="color:var(--red);">That code has expired. Start sign-in again in Save Garage.</p>
+        {% endif %}
+        <form method="POST">
+            <input type="hidden" name="action" value="login">
+            <input type="hidden" name="code" value="{{ code }}">
+            <label>Code from Save Garage
+                <input type="text" name="code" value="{{ code }}" placeholder="ABCD-EFGH">
+            </label>
+            <label>Josiah Saves username
+                <input type="text" name="username" required autofocus autocomplete="username">
+            </label>
+            <label>Password
+                <input type="password" name="password" required autocomplete="current-password">
+            </label>
+            <button type="submit">Sign in and continue</button>
+        </form>
+        <p style="font-size:0.8rem; color:var(--text-3);">No account yet? <a href="{{ url_for('auth.register') }}">Create one</a>.</p>
+    {% else %}
+        <h1>Approve Save Garage</h1>
+        <div class="auth-subtitle">Enter the code shown in Save Garage, then approve the sign-in.</div>
+        {% if expired %}
+        <p style="color:var(--red);">That code has expired. Start sign-in again in Save Garage.</p>
+        {% endif %}
+        {% if code_row %}
+        <div class="panel" style="margin:1rem 0;text-align:center;">
+            <div style="font-size:0.8rem;color:var(--text-2);">Code</div>
+            <div style="font-size:1.8rem;font-weight:800;letter-spacing:0.12em;font-family:'Fira Code',monospace;">{{ code_row.user_code }}</div>
+            <div style="font-size:0.78rem;color:var(--text-3);margin-top:0.35rem;">Requested by {{ code_row.name or 'Save Garage' }}</div>
+        </div>
+        {% endif %}
+        <form method="POST">
+            <input type="hidden" name="code" value="{{ code_row.user_code if code_row else code }}">
+            <label>Code
+                <input type="text" name="code" value="{{ code_row.user_code if code_row else code }}" placeholder="ABCD-EFGH" {% if not code_row %}required{% endif %}>
+            </label>
+            <button type="submit" name="action" value="approve">Approve sign-in</button>
+            <button type="submit" name="action" value="deny" style="margin-top:0.5rem;background:transparent;border:1px solid var(--border);color:var(--text-2);">Deny</button>
+        </form>
+        <p style="font-size:0.8rem; color:var(--text-3);">Signed in as <strong>{{ session.get('username') }}</strong>.</p>
+    {% endif %}
+</div>
+{% endblock %}

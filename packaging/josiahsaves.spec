@@ -1,6 +1,6 @@
-# PyInstaller spec for GarlicPS5 desktop.
+# PyInstaller spec for Josiah Saves desktop.
 # Build on each target OS:
-#   pyinstaller packaging/garlicps5.spec --noconfirm
+#   pyinstaller packaging/josiahsaves.spec --noconfirm
 
 import importlib.util
 import os
@@ -83,7 +83,7 @@ if sys.platform == "darwin":
         a.scripts,
         [],
         exclude_binaries=True,
-        name="GarlicPS5",
+        name="JosiahSaves",
         debug=False,
         bootloader_ignore_signals=False,
         strip=False,
@@ -100,18 +100,18 @@ if sys.platform == "darwin":
         a.datas,
         strip=False,
         upx=False,
-        name="GarlicPS5",
+        name="JosiahSaves",
     )
     icon_path = ROOT / "packaging" / "icon.icns"
     app = BUNDLE(
         coll,
-        name="GarlicPS5.app",
+        name="JosiahSaves.app",
         icon=str(icon_path) if icon_path.exists() else None,
-        bundle_identifier="com.garlicps5.app",
+        bundle_identifier="com.josiahsaves.app",
         info_plist={
-            "CFBundleName": "GarlicPS5",
-            "CFBundleDisplayName": "GarlicPS5",
-            "CFBundleShortVersionString": "1.0.0",
+            "CFBundleName": "Josiah Saves",
+            "CFBundleDisplayName": "Josiah Saves",
+            "CFBundleShortVersionString": "1.1.0",
             "LSMinimumSystemVersion": "11.0",
             "NSHighResolutionCapable": True,
             "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},
@@ -125,7 +125,7 @@ else:
         a.binaries,
         a.datas,
         [],
-        name="GarlicPS5",
+        name="JosiahSaves",
         debug=False,
         bootloader_ignore_signals=False,
         strip=False,

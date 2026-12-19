@@ -1,31 +1,27 @@
-# GarlicPS5
+# Josiah Saves
 
-A PS5-only save toolkit that installs like a normal desktop app on **Windows 10/11, macOS, and Linux**. You do not install Python, open a terminal, or start a web server. Download one file, install it, and open GarlicPS5 from your desktop or applications menu.
+A PS5-only save toolkit that installs like a normal desktop app on **Windows 10/11, macOS, and Linux**. You do not install Python, open a terminal, or start a web server. Download one file, install it, and open Josiah Saves from your desktop or applications menu.
 
-GarlicPS5 is an unofficial custom version of the open-source [GarlicSaves](https://github.com/earthonion/HTOS-web) project. It decrypts, encrypts, resigns, creates, and inspects PS5 save files. Save decrypt, encrypt, and sign run on your own compatible jailbroken PS5 through the open-source `garlic-worker` payload.
+Josiah Saves is an unofficial custom version of the open-source [GarlicSaves](https://github.com/earthonion/HTOS-web) project. It decrypts, encrypts, resigns, creates, and inspects PS5 save files. Save decrypt, encrypt, and sign run on your own compatible jailbroken PS5 through the open-source `garlic-worker` payload.
 
 This is an unofficial fork. It is not affiliated with GarlicSaves, earthonion, Sony, or PlayStation.
 
 ## Install
 
-| System | Installer | What to do |  |
-| --- | --- | --- | --- |
-| Windows 10/11 (x64) | `GarlicPS5-Setup-1.0.0.exe` | Double-click, then follow the install wizard. It installs for your user account and adds a Start Menu and desktop shortcut. |  |
-| macOS 11+ Apple Silicon | `GarlicPS5-1.0.0-macOS-AppleSilicon.dmg` | Open the disk image, drag GarlicPS5 to Applications, then open it. |  |
-| macOS 11+ Intel | `GarlicPS5-1.0.0-macOS-Intel.dmg` | Open the disk image, drag GarlicPS5 to Applications, then open it. |  |
-| Linux (Debian/Ubuntu) | `GarlicPS5_1.0.0_amd64.deb` | Double-click to install with your software app, or run `sudo apt install ./GarlicPS5_1.0.0_amd64.deb`. |  |
-| Linux (any distro) | `GarlicPS5-1.0.0-x86_64.AppImage` | Make it executable and double-click. If your system has no FUSE, run it with `--appimage-extract-and-run`. |  |
-| Linux (no package tools) | `GarlicPS5-Linux-x86_64.tar.gz` | Extract, then run `./install.sh` once. It installs for your user only and adds a menu entry. Run `./uninstall.sh` to remove it. |  |
+| System | Installer | What to do |
+| --- | --- | --- |
+| Windows 10/11 (x64) | `JosiahSaves-Setup-1.1.0.exe` | Double-click, then follow the install wizard. It installs for your user account and adds a Start Menu and desktop shortcut. |
+| macOS 11+ Apple Silicon | `JosiahSaves-1.1.0-macOS-AppleSilicon.dmg` | Open the disk image, drag Josiah Saves to Applications, then open it. |
+| macOS 11+ Intel | `JosiahSaves-1.1.0-macOS-Intel.dmg` | Open the disk image, drag Josiah Saves to Applications, then open it. |
+| Linux (Debian/Ubuntu) | `JosiahSaves_1.1.0_amd64.deb` | Double-click to install with your software app, or run `sudo apt install ./JosiahSaves_1.1.0_amd64.deb`. |
+| Linux (any distro) | `JosiahSaves-1.1.0-x86_64.AppImage` | Make it executable and double-click. If your system has no FUSE, run it with `--appimage-extract-and-run`. |
+| Linux (no package tools) | `JosiahSaves-Linux-x86_64.tar.gz` | Extract, then run `./install.sh` once. It installs for your user only and adds a menu entry. Run `./uninstall.sh` to remove it. |
 
-Linux packages are ready in [release/](release/) with checksums in [release/SHA256SUMS.txt](release/SHA256SUMS.txt).
-
-- [GarlicPS5_1.0.0_amd64.deb](release/GarlicPS5_1.0.0_amd64.deb)
-- [GarlicPS5-1.0.0-x86_64.AppImage](release/GarlicPS5-1.0.0-x86_64.AppImage)
-- [GarlicPS5-Linux-x86_64.tar.gz](release/GarlicPS5-Linux-x86_64.tar.gz)
+The latest installers are on the [GitHub release page](https://github.com/leonmcdonagh222-lab/garlicps5/releases/latest).
 
 Windows and macOS installers are built by the included GitHub Actions workflow on real Windows and macOS machines. Push this project to GitHub, open **Actions → Build desktop installers → Run workflow**, and download the setup file or disk image from the run. The workflow also builds the Linux packages. See [BUILDING-DESKTOP.md](BUILDING-DESKTOP.md) for details.
 
-The builds are not signed with a paid certificate. Windows SmartScreen may warn you. On macOS, right-click GarlicPS5 and choose **Open** the first time.
+The builds are not signed with a paid certificate. Windows SmartScreen may warn you. On macOS, right-click Josiah Saves and choose **Open** the first time.
 
 ## How the app runs
 
@@ -55,7 +51,7 @@ No Python installation is needed by the user. The installer contains the app and
 
 ## Connect a PS5 worker
 
-1. Open GarlicPS5 and create an account.
+1. Open Josiah Saves and create an account.
 2. Open **PS5 Worker** in the sidebar. If no worker is online, the dashboard also shows a setup button.
 3. Generate a worker key. Copy the key and the generated `config.ini`.
 4. On the PS5, over FTP, create `/data/garlic/` and save the config as `/data/garlic/config.ini`.
@@ -79,17 +75,17 @@ Save signing needs a 16-character PSN Account ID. Add it on the dashboard under 
 
 The app creates a data folder on first run:
 
-- Windows: `%LOCALAPPDATA%\GarlicPS5`
-- macOS: `~/Library/Application Support/GarlicPS5`
-- Linux: `~/.local/share/GarlicPS5` or `$XDG_DATA_HOME/GarlicPS5`
+- Windows: `%LOCALAPPDATA%\JosiahSaves`
+- macOS: `~/Library/Application Support/JosiahSaves`
+- Linux: `~/.local/share/JosiahSaves` or `$XDG_DATA_HOME/JosiahSaves`
 
-It holds the database, `.env`, `titles.db`, `garlicps5.log`, and the `workspace` folder. The app uses the first free port from `47321`.
+It holds the database, `.env`, `titles.db`, `josiahsaves.log`, and the `workspace` folder. The app uses the first free port from `47321`.
 
 ## For developers
 
 Build and source instructions are in [BUILDING-DESKTOP.md](BUILDING-DESKTOP.md). The project layout is:
 
-```
+```text
 desktop.py               Desktop launcher: local server, window, data folder
 packaging/               PyInstaller spec, app icons, Windows NSIS script, Linux files
 scripts/                 Source launch shortcuts and Linux package builder
@@ -98,8 +94,8 @@ release/                 Built Linux packages and checksums
 app.py                   Quart app factory and entry point
 routes/                  Web pages and worker API
 services/                Background jobs, workers, titles, file helpers
-templates/               Jinja templates (custom PS5 theme)
-static/ps5.css           GarlicPS5 theme overrides
+templates/               Jinja templates (Josiah Saves PS5 theme)
+static/ps5.css           Josiah Saves theme
 ```
 
 ## Safety and license

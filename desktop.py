@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""GarlicPS5 desktop launcher.
+"""Josiah Saves desktop launcher.
 
-Starts the local GarlicPS5 server and opens the interface in a native window
+Starts the local Josiah Saves server and opens the interface in a native window
 (WebView2 on Windows, WKWebView on macOS, Qt WebEngine on Linux).
 
 Run with --server to use it without a window, or --browser to use the default
@@ -25,12 +25,13 @@ import traceback
 import webbrowser
 from pathlib import Path
 
-APP_NAME = "GarlicPS5"
+APP_NAME = "JosiahSaves"
+APP_DISPLAY_NAME = "Josiah Saves"
 DEFAULT_PORT = 47321
 PORT_SEARCH_LIMIT = 60
-WINDOW_TITLE = "GarlicPS5 — PS5 save studio"
+WINDOW_TITLE = "JOSIAH SAVES — PS5 save studio"
 
-logger = logging.getLogger("garlicps5.desktop")
+logger = logging.getLogger("josiahsaves.desktop")
 
 
 def resource_dir() -> Path:
@@ -55,7 +56,7 @@ def default_data_dir() -> Path:
 def setup_logging(data_dir: Path, stream: bool) -> None:
     handlers: list[logging.Handler] = []
     try:
-        handlers.append(logging.FileHandler(data_dir / "garlicps5.log", encoding="utf-8"))
+        handlers.append(logging.FileHandler(data_dir / "josiahsaves.log", encoding="utf-8"))
     except OSError:
         pass
     if stream:
@@ -77,7 +78,7 @@ def ensure_env_file(data_dir: Path) -> Path:
         env_path.write_text(
             "SECRET_KEY={}\n"
             "WORKER_SIGNING_KEY={}\n"
-            "DATABASE_PATH=garlic_ps5.db\n".format(
+            "DATABASE_PATH=josiahsaves.db\n".format(
                 secrets.token_hex(32), secrets.token_hex(32)
             ),
             encoding="utf-8",
@@ -165,8 +166,9 @@ def prepare_environment(data_dir: Path, resources: Path, port: int) -> Path:
     os.environ["WORKER_SERVER_HOST"] = worker_host
     os.environ["WORKER_SERVER_PORT"] = str(port)
     os.environ["TITLES_DB_PATH"] = str(titles_db)
-    os.environ["GARLICPS5_DATA_DIR"] = str(data_dir)
+    os.environ["JOSIAHSAVES_DATA_DIR"] = str(data_dir)
     os.environ.setdefault("PS5_WORKERS_ENABLED", "1")
+    os.environ.setdefault("DIRECT_FILE_DOWNLOAD", "1")
     return env_path
 
 
@@ -174,7 +176,7 @@ class ServerThread(threading.Thread):
     """Runs the Quart app with Hypercorn in a background thread."""
 
     def __init__(self, port: int):
-        super().__init__(name="garlicps5-server", daemon=True)
+        super().__init__(name="josiahsaves-server", daemon=True)
         self.port = port
         self.error: BaseException | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
@@ -310,7 +312,7 @@ def open_app_window(url: str, data_dir: Path, server: ServerThread) -> bool:
         "--no-default-browser-check",
     ]
     if sys.platform.startswith("linux"):
-        command.append("--class=GarlicPS5")
+        command.append("--class=JosiahSaves")
 
     kwargs: dict = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if os.name == "nt":
@@ -352,7 +354,7 @@ def launch_window(url: str, data_dir: Path, server: ServerThread) -> None:
                     width=1360,
                     height=900,
                     min_size=(980, 680),
-                    background_color="#060a12",
+                    background_color="#eef2f8",
                 )
                 webview.start(
                     debug=False,
@@ -375,8 +377,8 @@ def launch_window(url: str, data_dir: Path, server: ServerThread) -> None:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="GarlicPS5",
-        description="GarlicPS5 desktop app — a PS5-only save toolkit.",
+        prog="JosiahSaves",
+        description="Josiah Saves desktop app — a PS5-only save toolkit.",
     )
     parser.add_argument(
         "--port",
@@ -397,7 +399,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--browser",
         action="store_true",
-        help="Open GarlicPS5 in the default browser instead of a native window.",
+        help="Open Josiah Saves in the default browser instead of a native window.",
     )
     parser.add_argument("--version", action="store_true", help="Print the app version and exit.")
     return parser.parse_args(argv)
@@ -406,7 +408,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.version:
-        print("GarlicPS5 desktop 1.0.0")
+        print("Josiah Saves desktop 1.1.0")
         return 0
 
     data_dir = (
@@ -438,27 +440,27 @@ def main(argv: list[str] | None = None) -> int:
                 import webview
 
                 webview.create_window(
-                    "GarlicPS5 — startup error",
-                    html=f"<html><body style='font-family:sans-serif;padding:2rem;background:#060a12;color:#e7edf6'>"
-                    f"<h2>GarlicPS5 could not start</h2><p>{exc}</p>"
-                    f"<p>Log file: <code>{data_dir / 'garlicps5.log'}</code></p></body></html>",
+                    "JOSIAH SAVES — startup error",
+                    html=f"<html><body style='font-family:Inter,sans-serif;padding:2rem;background:#eef2f8;color:#0a1424'>"
+                    f"<h2>Josiah Saves could not start</h2><p>{exc}</p>"
+                    f"<p>Log file: <code>{data_dir / 'josiahsaves.log'}</code></p></body></html>",
                 )
                 webview.start()
             except Exception:
                 pass
         else:
-            print(f"GarlicPS5 could not start: {exc}", file=sys.stderr)
+            print(f"Josiah Saves could not start: {exc}", file=sys.stderr)
         return 1
 
     url = f"http://127.0.0.1:{port}/"
-    logger.info("GarlicPS5 is running at %s", url)
+    logger.info("Josiah Saves is running at %s", url)
     logger.info("Data folder: %s", data_dir)
     logger.info("Config file: %s", env_path)
     logger.info("PS5 worker address: %s:%s", worker_host, port)
 
     try:
         if args.server:
-            print(f"GarlicPS5 server: {url}")
+            print(f"Josiah Saves server: {url}")
             print(f"Data folder: {data_dir}")
             print(f"PS5 worker address: {worker_host}:{port}")
             print("Press Ctrl+C to stop.")

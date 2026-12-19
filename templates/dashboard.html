@@ -101,7 +101,7 @@
                     <td><code class="rp-copy" style="font-size:0.76rem; cursor:pointer" title="Click to copy">{{ p.account_id | to_rp_id }}</code></td>
                     <td style="position: relative;">
                         <span class="dots-menu-btn" onclick="var m=this.nextElementSibling;document.querySelectorAll('.dots-menu').forEach(function(x){if(x!==m)x.style.display='none'});m.style.display=m.style.display==='block'?'none':'block'" style="cursor:pointer; font-size:1.2rem; padding:0 0.5rem;">&#8942;</span>
-                        <div class="dots-menu" style="display:none; position:absolute; right:0; top:1.8rem; background:#0b1526; border:1px solid rgba(160,200,255,.15); border-radius:8px; z-index:20; min-width:160px; box-shadow:0 4px 12px rgba(0,0,0,0.5);">
+                        <div class="dots-menu" style="display:none; position:absolute; right:0; top:1.8rem; z-index:20; min-width:160px;">
                             <form method="POST" action="{{ url_for('main.swap_endian', profile_id=p.id) }}">
                                 <button type="submit" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.8rem; cursor:pointer; color:var(--text-1);">Swap Endian <span onclick="event.preventDefault();event.stopPropagation();document.getElementById('endian-modal').style.display='flex'" style="display:inline-block; width:1.1rem; height:1.1rem; line-height:1.1rem; text-align:center; border-radius:50%; border:1px solid var(--text-3); color:var(--text-3); font-size:0.7rem; cursor:pointer; vertical-align:middle;">?</span></button>
                             </form>

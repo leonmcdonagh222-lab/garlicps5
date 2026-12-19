@@ -4,8 +4,8 @@
 {% block title %}Sign in{% endblock %}
 {% block content %}
 <div class="auth-form">
-    <h1>Welcome back</h1>
-    <div class="auth-subtitle">Sign in to your PS5 workspace</div>
+    <h1>{% if admin_mode %}Admin sign in{% else %}Welcome back{% endif %}</h1>
+    <div class="auth-subtitle">{% if admin_mode %}Sign in to control Josiah Saves{% else %}Sign in to your PS5 workspace{% endif %}</div>
     <form method="POST">
         <label>Username
             <input type="text" name="username" required autofocus autocomplete="username">
@@ -15,7 +15,12 @@
         </label>
         <button type="submit">Sign In</button>
     </form>
-    <p>New to GarlicPS5? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    {% if not admin_mode %}
+    <p>New to Josiah Saves? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    <p><a href="{{ url_for('auth.admin_login') }}">Admin sign in</a></p>
+    {% else %}
+    <p><a href="{{ url_for('auth.login') }}">Back to normal sign in</a></p>
+    {% endif %}
     <p style="font-size:0.8rem; color:var(--text-3);">Forgot your password? Contact the server admin for a reset link.</p>
 </div>
 {% endblock %}

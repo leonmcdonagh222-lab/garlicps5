@@ -1,7 +1,7 @@
 [project]
-name = "garlic-ps5"
-version = "1.0.0"
-description = "GarlicPS5 — PS5-only custom fork of the GarlicSaves web UI"
+name = "josiah-saves"
+version = "1.1.0"
+description = "Josiah Saves — PS5-only custom fork of the GarlicSaves web UI"
 requires-python = ">=3.12"
 dependencies = [
     "quart>=0.19.0",
