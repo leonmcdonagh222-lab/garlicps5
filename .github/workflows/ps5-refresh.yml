@@ -72,12 +72,13 @@ jobs:
           # Linux: rebuild the PyInstaller folder from the patched app source in the Windows package.
           cp -R work/win/SaveGarage/app work/linuxsrc
           python -m pip install -q -r work/linuxsrc/requirements.txt pyinstaller
-          (cd work/linuxsrc && python -m PyInstaller engine/main.py --name SaveGarage --onedir --noconfirm --clean \
+          SRC="$GITHUB_WORKSPACE/work/linuxsrc"
+          (cd "$SRC" && python -m PyInstaller engine/main.py --name SaveGarage --onedir --noconfirm --clean \
             --distpath "$GITHUB_WORKSPACE/work/dist-linux" --workpath "$GITHUB_WORKSPACE/work/pyi-linux" --specpath "$GITHUB_WORKSPACE/work/spec-linux" \
-            --paths engine \
-            --add-data "vendor:vendor" --add-data "ui:ui" --add-data "engine/workers:engine/workers" \
-            --add-data "engine/bodysliders.json:." --add-data "engine/npcclothes.json:." \
-            --add-data "LICENSE:." --add-data "NOTICE:." --add-data "CREDITS.md:." --add-data "README.md:." \
+            --paths "$SRC/engine" \
+            --add-data "$SRC/vendor:vendor" --add-data "$SRC/ui:ui" --add-data "$SRC/engine/workers:engine/workers" \
+            --add-data "$SRC/engine/bodysliders.json:." --add-data "$SRC/engine/npcclothes.json:." \
+            --add-data "$SRC/LICENSE:." --add-data "$SRC/NOTICE:." --add-data "$SRC/CREDITS.md:." --add-data "$SRC/README.md:." \
             --hidden-import app --hidden-import money --hidden-import garlic --hidden-import savedit --hidden-import statnames \
             --hidden-import bootstrap --hidden-import updater --hidden-import ed25519 --hidden-import tarfile --hidden-import secrets \
             --hidden-import sqlite3 --hidden-import ipaddress --hidden-import select --hidden-import uuid --hidden-import hashlib \
@@ -95,7 +96,6 @@ jobs:
           The saved Josiah Saves link is kept in ~/.local/share/SaveGarage/config.json.
           Saves and backups are kept in ~/.local/share/SaveGarage.
           TXT
-          sed -i 's/^          //' work/dist-linux/SaveGarage/README.txt
           printf '{\n "flavour": "linux",\n "version": "1.67.0",\n "files": [\n  "README.txt",\n  "SaveGarage",\n  "_internal",\n  "build.json"\n ]\n}\n' > work/dist-linux/SaveGarage/build.json
           (cd work/dist-linux && tar -czf "$GITHUB_WORKSPACE/$OUT/SaveGarage-1.67.0-linux-x64.tar.gz" SaveGarage)
 
