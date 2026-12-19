@@ -52,6 +52,7 @@ jobs:
           else
             gh release create "$TAG" assets/* \
               --target main \
+              --latest=false \
               --title "Save Garage 1.66.0 - Josiah Saves custom build" \
               --notes "$NOTES"
           fi
