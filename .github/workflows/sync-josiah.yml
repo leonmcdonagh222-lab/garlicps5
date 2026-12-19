@@ -1,0 +1,30 @@
+name: Sync Josiah Saves update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and apply update
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 5 "https://pomf2.lain.la/f/8k5fmduu.tar.gz" -o /tmp/josiah-saves-changes.tar.gz
+          echo "7b2e6c2433234db699e9d03945b3b33be5b8011f62085659c6ae41752696d4de  /tmp/josiah-saves-changes.tar.gz" | sha256sum -c -
+          rm -rf .github/workflows
+          tar -xzf /tmp/josiah-saves-changes.tar.gz -C .
+          rm -f packaging/garlicps5.spec packaging/linux/garlicps5.desktop
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update UI to PS5 style and rename app to Josiah Saves" || true
+          git push origin HEAD:main
