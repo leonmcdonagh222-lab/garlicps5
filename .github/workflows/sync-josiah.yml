@@ -14,14 +14,13 @@ jobs:
         with:
           ref: main
 
-      - name: Download and apply update
+      - name: Download and apply app update
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 --retry-delay 5 "https://pomf2.lain.la/f/8k5fmduu.tar.gz" -o /tmp/josiah-saves-changes.tar.gz
-          echo "7b2e6c2433234db699e9d03945b3b33be5b8011f62085659c6ae41752696d4de  /tmp/josiah-saves-changes.tar.gz" | sha256sum -c -
-          rm -rf .github/workflows
-          tar -xzf /tmp/josiah-saves-changes.tar.gz -C .
+          curl -fsSL --retry 3 --retry-delay 5 "https://pomf2.lain.la/f/k3aosrsd.tar.gz" -o /tmp/josiah-saves-app.tar.gz
+          echo "fed481afadc259851faf9d9587eb75c3a8558cdc2141ebdd88e59bf027a47884  /tmp/josiah-saves-app.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/josiah-saves-app.tar.gz -C .
           rm -f packaging/garlicps5.spec packaging/linux/garlicps5.desktop
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
