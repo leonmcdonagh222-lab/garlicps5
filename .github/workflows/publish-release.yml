@@ -6,11 +6,11 @@ on:
       run_id:
         description: "Workflow run ID with installer artifacts"
         required: true
-        default: "50511298722"
+        default: ""
       version:
         description: "Release version"
         required: true
-        default: "1.0.0"
+        default: "1.1.0"
 
 permissions:
   contents: write
@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p publish
           cp artifacts/* publish/
-          (cd artifacts && zip -q -r ../publish/GarlicPS5-${{ inputs.version }}-all-platforms.zip .)
+          (cd artifacts && zip -q -r ../publish/JosiahSaves-${{ inputs.version }}-all-platforms.zip .)
           ls -lh publish
 
       - name: Publish release
@@ -42,14 +42,14 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           TAG="v${VERSION}"
-          NOTES="GarlicPS5 ${VERSION} desktop installers for Windows, macOS, and Linux.
+          NOTES="Josiah Saves ${VERSION} desktop installers for Windows, macOS, and Linux. This release adds the new PS5-inspired interface, the Josiah Saves name, Save Garage device sign-in, and the LMCD23 admin login.
 
           Downloads:
-          - Windows 10/11: GarlicPS5-Setup-${VERSION}.exe
-          - macOS Apple Silicon: GarlicPS5-${VERSION}-macOS-AppleSilicon.dmg
-          - macOS Intel: GarlicPS5-${VERSION}-macOS-Intel.dmg
+          - Windows 10/11: JosiahSaves-Setup-${VERSION}.exe
+          - macOS Apple Silicon: JosiahSaves-${VERSION}-macOS-AppleSilicon.dmg
+          - macOS Intel: JosiahSaves-${VERSION}-macOS-Intel.dmg
           - Linux: .deb, .AppImage, or .tar.gz
-          - All systems in one file: GarlicPS5-${VERSION}-all-platforms.zip
+          - All systems in one file: JosiahSaves-${VERSION}-all-platforms.zip
 
           No Python installation is needed. Builds are unsigned, so Windows SmartScreen or macOS Gatekeeper may warn you. Save decrypt, encrypt, and sign need a compatible jailbroken PS5 worker. Browser tools work without a console.
 
@@ -59,6 +59,6 @@ jobs:
           else
             gh release create "$TAG" publish/* \
               --target "$GITHUB_SHA" \
-              --title "GarlicPS5 ${VERSION}" \
+              --title "Josiah Saves ${VERSION}" \
               --notes "$NOTES"
           fi
