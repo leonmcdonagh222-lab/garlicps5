@@ -26,7 +26,6 @@ jobs:
         run: |
           python -m py_compile app.py routes/device_auth.py routes/api.py routes/main.py packaging/ps5-refresh/patch_sg_package.py
           grep -q 'ps5-theme.css' docs/index.html
-          grep -q 'APP_VERSION: "1.2.0"' .github/workflows/build-desktop.yml
           echo CHECKS_OK
 
       - name: Commit refresh to main
@@ -34,6 +33,7 @@ jobs:
           set -euo pipefail
           git config user.name "Josiah Modz"
           git config user.email "noreply@users.noreply.github.com"
+          git restore .github/workflows
           git add -A
           if git diff --cached --quiet; then
             echo "nothing new to commit"
