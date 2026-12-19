@@ -42,22 +42,23 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           TAG="v${VERSION}"
+          NOTES="GarlicPS5 ${VERSION} desktop installers for Windows, macOS, and Linux.
+
+          Downloads:
+          - Windows 10/11: GarlicPS5-Setup-${VERSION}.exe
+          - macOS Apple Silicon: GarlicPS5-${VERSION}-macOS-AppleSilicon.dmg
+          - macOS Intel: GarlicPS5-${VERSION}-macOS-Intel.dmg
+          - Linux: .deb, .AppImage, or .tar.gz
+          - All systems in one file: GarlicPS5-${VERSION}-all-platforms.zip
+
+          No Python installation is needed. Builds are unsigned, so Windows SmartScreen or macOS Gatekeeper may warn you. Save decrypt, encrypt, and sign need a compatible jailbroken PS5 worker. Browser tools work without a console.
+
+          Checksums are in SHA256SUMS.txt."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" publish/* --clobber
           else
             gh release create "$TAG" publish/* \
               --target "$GITHUB_SHA" \
               --title "GarlicPS5 ${VERSION}" \
-              --notes "GarlicPS5 ${VERSION} desktop installers for Windows, macOS, and Linux.
-
-Downloads:
-- Windows 10/11: GarlicPS5-Setup-${VERSION}.exe
-- macOS Apple Silicon: GarlicPS5-${VERSION}-macOS-AppleSilicon.dmg
-- macOS Intel: GarlicPS5-${VERSION}-macOS-Intel.dmg
-- Linux: .deb, .AppImage, or .tar.gz
-- All systems in one file: GarlicPS5-${VERSION}-all-platforms.zip
-
-No Python installation is needed. Builds are unsigned, so Windows SmartScreen or macOS Gatekeeper may warn you. Save decrypt, encrypt, and sign need a compatible jailbroken PS5 worker. Browser tools work without a console.
-
-Checksums are in SHA256SUMS.txt."
+              --notes "$NOTES"
           fi
