@@ -1,98 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Save Garage PS5 profile picture">
   <defs>
-    <clipPath id="tile"><rect width="512" height="512" rx="116"/></clipPath>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0f1b4a"/>
-      <stop offset=".55" stop-color="#1c0b3c"/>
-      <stop offset="1" stop-color="#0a0420"/>
-    </linearGradient>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#38e8ff"/>
-      <stop offset=".5" stop-color="#a66bff"/>
-      <stop offset="1" stop-color="#ff3d9a"/>
-    </linearGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#38e8ff"/>
-      <stop offset=".55" stop-color="#ff3d9a"/>
-      <stop offset="1" stop-color="#ffd166"/>
-    </linearGradient>
-    <linearGradient id="slat" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3a2e74"/>
-      <stop offset="1" stop-color="#241a52"/>
-    </linearGradient>
-    <linearGradient id="car" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2c1e60"/>
-      <stop offset="1" stop-color="#120a2e"/>
-    </linearGradient>
-    <linearGradient id="doorGlow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff3d9a" stop-opacity="0"/>
-      <stop offset="1" stop-color="#ffb14d" stop-opacity=".38"/>
-    </linearGradient>
-    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#38e8ff" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#38e8ff" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe4fb"/></linearGradient>
+    <linearGradient id="blue2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#0050b3"/></linearGradient>
+    <linearGradient id="edge2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0070d1"/><stop offset="1" stop-color="#5cc8ff"/></linearGradient>
   </defs>
-  <g clip-path="url(#tile)">
-    <rect width="512" height="512" fill="url(#bg)"/>
-    <circle cx="256" cy="272" r="224" fill="url(#glow)"/>
-
-    <!-- garage building -->
-    <rect x="52" y="92" width="408" height="356" rx="26" fill="#12092e"/>
-    <rect x="52" y="92" width="408" height="356" rx="26" fill="none" stroke="#2f2470" stroke-width="8"/>
-
-    <!-- open sky through garage -->
-    <rect x="96" y="176" width="320" height="230" fill="url(#sky)"/>
-    <circle cx="256" cy="330" r="92" fill="#fff3c4" opacity=".92"/>
-    <circle cx="256" cy="330" r="92" fill="none" stroke="#ff3d9a" stroke-width="6" opacity=".5"/>
-    <rect x="96" y="356" width="320" height="50" fill="#1b0a3d" opacity=".65"/>
-    <rect x="96" y="176" width="320" height="230" fill="url(#doorGlow)"/>
-
-    <!-- garage door slats (half open, top part) -->
-    <g fill="url(#slat)">
-      <rect x="96" y="102" width="320" height="22"/>
-      <rect x="96" y="129" width="320" height="22"/>
-      <rect x="96" y="156" width="320" height="22"/>
-    </g>
-    <g fill="#06031a" opacity=".75">
-      <rect x="96" y="124" width="320" height="5"/>
-      <rect x="96" y="151" width="320" height="5"/>
-      <rect x="96" y="178" width="320" height="5"/>
-    </g>
-    <rect x="96" y="176" width="320" height="6" fill="url(#rim)"/>
-
-    <!-- bay floor -->
-    <rect x="96" y="396" width="320" height="52" fill="#1a0e3e"/>
-    <rect x="96" y="396" width="320" height="4" fill="#ff3d9a" opacity=".7"/>
-
-    <!-- sports car silhouette -->
-    <g transform="translate(256 400)">
-      <path d="M-150 6c4-22 20-30 44-34l30-30c10-10 24-14 40-14h72c16 0 30 4 40 14l30 30c24 4 40 12 44 34 2 12-6 22-20 22h-260c-14 0-22-10-20-22z"
-            fill="url(#car)" stroke="url(#rim)" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M-64 -42c8-14 20-22 36-24h56c16 2 28 10 36 24l6 10h-140l6-10z" fill="#161038"/>
-      <circle cx="-84" cy="38" r="30" fill="#0b0520" stroke="#38e8ff" stroke-width="7"/>
-      <circle cx="-84" cy="38" r="11" fill="#38e8ff"/>
-      <circle cx="84" cy="38" r="30" fill="#0b0520" stroke="#38e8ff" stroke-width="7"/>
-      <circle cx="84" cy="38" r="11" fill="#38e8ff"/>
-      <rect x="-142" y="-2" width="34" height="10" rx="5" fill="#ffd166"/>
-      <rect x="112" y="-2" width="30" height="10" rx="5" fill="#ff3d9a"/>
-    </g>
-
-    <!-- side pillars -->
-    <rect x="52" y="92" width="44" height="356" fill="#160c38"/>
-    <rect x="416" y="92" width="44" height="356" fill="#160c38"/>
-    <rect x="92" y="92" width="4" height="356" fill="url(#rim)" opacity=".75"/>
-    <rect x="416" y="92" width="4" height="356" fill="url(#rim)" opacity=".75"/>
-
-    <!-- roof light sign -->
-    <rect x="196" y="58" width="120" height="24" rx="12" fill="#0d0626" stroke="url(#rim)" stroke-width="6"/>
-    <circle cx="222" cy="70" r="5" fill="#38e8ff"/>
-    <circle cx="256" cy="70" r="5" fill="#ff3d9a"/>
-    <circle cx="290" cy="70" r="5" fill="#ffd166"/>
-
-    <!-- sparkles -->
-    <path d="M92 300l6 17 17 6-17 6-6 17-6-17-17-6 17-6 6-17z" fill="#38e8ff" opacity=".9"/>
-    <path d="M426 236l5 13 13 5-13 5-5 13-5-13-13-5 13-5 5-13z" fill="#ffd166" opacity=".9"/>
-  </g>
-  <rect x="5" y="5" width="502" height="502" rx="112" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="6"/>
+  <rect x="10" y="10" width="492" height="492" rx="112" fill="url(#bg2)" stroke="url(#edge2)" stroke-width="16"/>
+  <path d="M96 232 256 112l160 120v152a24 24 0 0 1-24 24H120a24 24 0 0 1-24-24Z" fill="url(#blue2)"/>
+  <path d="M150 264h212v144H150Z" fill="#ffffff"/>
+  <path d="M150 264h212v26H150Z" fill="#bfe0ff"/>
+  <path d="M178 374v-24c0-10 7-18 17-20l18-30c5-8 13-12 22-12h42c9 0 17 4 22 12l18 30c10 2 17 10 17 20v24Z" fill="#0070d1"/>
+  <path d="M212 302h88l12 22h-112Z" fill="#7dd3fc"/>
+  <circle cx="206" cy="374" r="17" fill="#003a8c"/><circle cx="306" cy="374" r="17" fill="#003a8c"/>
+  <circle cx="206" cy="374" r="7" fill="#ffffff"/><circle cx="306" cy="374" r="7" fill="#ffffff"/>
+  <circle cx="392" cy="388" r="56" fill="#ffffff" stroke="#0070d1" stroke-width="12"/>
+  <path d="M362 376h60c10 0 16 7 19 18l4 16c2 8-3 14-10 14-6 0-10-4-14-10l-5-8h-48l-5 8c-4 6-8 10-14 10-7 0-12-6-10-14l4-16c3-11 9-18 19-18Z" fill="#0070d1"/>
+  <rect x="388" y="366" width="8" height="24" rx="4" fill="#ffffff"/><rect x="380" y="374" width="24" height="8" rx="4" fill="#ffffff"/>
 </svg>
