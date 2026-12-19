@@ -1,34 +1,87 @@
-/* Josiah Modz PS5 theme: white surfaces, PlayStation blue accents. Loaded last; ps5-theme.js forces the light theme. */
-:root, :root[data-theme="light"], :root[data-palette] {
+/* Josiah Modz PS5 theme: white surfaces, PlayStation blue accents.
+   Loaded last so it wins over the night palette. Forced to the light theme by ps5-theme.js. */
+:root,
+:root[data-theme="light"],
+:root[data-palette] {
   color-scheme: light;
-  --sg-bg: #f2f7fd; --sg-surface-1: #ffffff; --sg-surface-2: #e7f1fc; --sg-surface-3: #d6e7fa; --sg-surface-sunken: #eaf3fc;
-  --sg-shell: #07162b; --sg-haze: #36526f; --sg-smoke: #56708c;
-  --sg-text-1: #07162b; --sg-text-2: #36526f; --sg-text-3: #56708c; --sg-text-accent: #005cb8; --sg-text-projected: #005cb8;
-  --sg-line-1: rgb(7 54 107 / .10); --sg-line-2: rgb(7 54 107 / .18); --sg-line-control: rgb(7 54 107 / .55);
-  --sg-border-1: rgb(7 54 107 / .12); --sg-border-2: rgb(7 54 107 / .20); --sg-focus: #0070d1;
-  --sg-accent-solid: #0070d1; --sg-changed: #0070d1;
+  --sg-bg: #f2f7fd;
+  --sg-surface-1: #ffffff;
+  --sg-surface-2: #e7f1fc;
+  --sg-surface-3: #d6e7fa;
+  --sg-surface-sunken: #eaf3fc;
+  --sg-shell: #07162b;
+  --sg-haze: #36526f;
+  --sg-smoke: #56708c;
+  --sg-text-1: #07162b;
+  --sg-text-2: #36526f;
+  --sg-text-3: #56708c;
+  --sg-text-accent: #005cb8;
+  --sg-text-projected: #005cb8;
+  --sg-line-1: rgb(7 54 107 / .10);
+  --sg-line-2: rgb(7 54 107 / .18);
+  --sg-line-control: rgb(7 54 107 / .55);
+  --sg-border-1: rgb(7 54 107 / .12);
+  --sg-border-2: rgb(7 54 107 / .20);
+  --sg-focus: #0070d1;
+  --sg-accent-solid: #0070d1;
+  --sg-changed: #0070d1;
   --sg-sunset: linear-gradient(135deg, #0070d1 0%, #0a84ff 55%, #38bdf8 100%);
   --sg-sunset-hi: linear-gradient(135deg, #0a84ff 0%, #38bdf8 100%);
-  --sg-text-on-accent: #ffffff; --sg-flamingo: #005cb8; --sg-coral: #0070d1; --sg-tangerine: #38bdf8; --sg-sun-gold: #38bdf8;
-  --sg-vice-magenta: #0070d1; --sg-orchid: #0759b8; --sg-lagoon: #0369a1; --sg-cash: #0f766e;
-  --sg-tube-off: rgb(7 54 107 / .20); --sg-input-bg: #ffffff; --sg-input-border-hover: #0070d1; --sg-bar-bg: rgb(255 255 255 / .97);
-  --sg-night-950: #eaf3fc; --sg-night-700: #b9d2ee;
+  --sg-text-on-accent: #ffffff;
+  --sg-flamingo: #005cb8;
+  --sg-coral: #0070d1;
+  --sg-tangerine: #38bdf8;
+  --sg-sun-gold: #38bdf8;
+  --sg-vice-magenta: #0070d1;
+  --sg-orchid: #0759b8;
+  --sg-lagoon: #0369a1;
+  --sg-cash: #0f766e;
+  --sg-tube-off: rgb(7 54 107 / .20);
+  --sg-input-bg: #ffffff;
+  --sg-input-border-hover: #0070d1;
+  --sg-bar-bg: rgb(255 255 255 / .97);
+  --sg-night-950: #eaf3fc;
+  --sg-night-700: #b9d2ee;
   --sg-elev-1: 0 1px 2px rgb(0 60 130 / .08), 0 8px 22px -10px rgb(0 80 170 / .22);
   --sg-elev-2: 0 2px 6px rgb(0 60 130 / .08), 0 18px 40px -14px rgb(0 80 170 / .26);
   --sg-elev-3: 0 6px 14px rgb(0 60 130 / .10), 0 32px 70px -20px rgb(0 80 170 / .30);
   --sg-elev-bar: 0 -1px 0 rgb(7 54 107 / .08), 0 -16px 40px -16px rgb(0 80 170 / .25);
   --sg-image-outline: rgb(7 54 107 / .12);
-  --sg-sign-green: #15803d; --sg-sign-green-text: #166534; --sg-sign-yellow: #a16207; --sg-sign-yellow-text: #854d0e; --sg-sign-red: #dc2626; --sg-sign-red-text: #b91c1c;
+  --sg-sign-green: #15803d; --sg-sign-green-text: #166534;
+  --sg-sign-yellow: #a16207; --sg-sign-yellow-text: #854d0e;
+  --sg-sign-red: #dc2626; --sg-sign-red-text: #b91c1c;
 }
+
 html, body { background: var(--sg-bg) !important; color: var(--sg-text-1); }
-.mast { background: linear-gradient(135deg, #003a8c 0%, #0070d1 55%, #2aa3ff 100%) !important; }
+
+/* PS5-style header: blue gradient with white words. */
+.mast {
+  background: linear-gradient(135deg, #003a8c 0%, #0070d1 55%, #2aa3ff 100%) !important;
+}
 .mast, .mast a, .mast button, .mast span, .mast p, .mast h1, .mast h2 { color: #ffffff !important; }
-.mast .mast-pill, .mast .lang select, .mast .appearance-btn, .mast button { background: rgb(255 255 255 / .16) !important; border-color: rgb(255 255 255 / .38) !important; color: #ffffff !important; }
+.mast .mast-pill, .mast .lang select, .mast .appearance-btn, .mast button {
+  background: rgb(255 255 255 / .16) !important;
+  border-color: rgb(255 255 255 / .38) !important;
+  color: #ffffff !important;
+}
 .mast .mast-pill[aria-current="page"] { background: #ffffff !important; color: #005cb8 !important; }
 .mast .mast-pill[aria-current="page"] * { color: #005cb8 !important; }
+
 .btn.primary, .btn.primary:hover { background: linear-gradient(135deg, #0070d1, #0a84ff) !important; color: #ffffff !important; }
 .route::after { background: linear-gradient(90deg, #0070d1, #38bdf8) !important; box-shadow: 0 0 10px rgb(0 112 209 / .45) !important; }
 .sun { background: radial-gradient(circle, #ffffff 0 30%, #7dd3fc 46%, #0070d1 100%) !important; box-shadow: 0 0 14px 3px rgb(0 112 209 / .45) !important; }
 .card, .panel, .title-card { background: var(--sg-surface-1) !important; color: var(--sg-text-1); }
+
 /* No premium, VIP, donation or Discord controls. */
-.vip-link, .support-link, [data-sg-discord], [data-act="vip"], [data-act="support"], a[href*="savegarage.dev"], a[href*="discord.gg"], a[href*="discord.com"], a[href*="garlicsaves.com"], #discord-pill, [data-view="discord"] { display: none !important; }
+.vip-link, .support-link, [data-sg-discord], [data-act="vip"], [data-act="support"],
+a[href*="savegarage.dev"], a[href*="discord.gg"], a[href*="discord.com"],
+a[href*="garlicsaves.com"], #discord-pill, [data-view="discord"] { display: none !important; }
+
+
+/* Josiah Modz no-art header: white and blue PS5 bar with the new profile picture. */
+.mast-art, .mast-img { display: none !important; }
+.mast { background: linear-gradient(135deg, #003a8c 0%, #0070d1 55%, #2aa3ff 100%) !important; }
+.brand img { width: 44px !important; height: 44px !important; border-radius: 12px; }
+.brand-sub { color: #e8f4ff !important; }
+#update, #update-pill, #discord-pill, #support-pill, #vip-pill, #discord { display: none !important; }
+a[href*="github.com"], a[href*="savegarage.dev"], a[href*="garlicsaves.com"], a[href*="discord."] { display: none !important; }
