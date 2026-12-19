@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dash-head">
+    <div>
+        <div class="eyebrow">PS5 WORKSPACE</div>
+        <h1>Welcome, {{ username }}</h1>
+        <p>Manage your PS5 accounts, save jobs, and console worker from one place.</p>
+    </div>
+    {% if ps5_workers > 0 %}
+    <span class="dash-pill online"><span class="dot"></span> {{ ps5_workers }} PS5 worker{{ '' if ps5_workers == 1 else 's' }} online</span>
+    {% else %}
+    <span class="dash-pill offline"><span class="dot"></span> No PS5 worker online</span>
+    {% endif %}
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">PS5 workers online</div>
+        <strong>{{ ps5_workers }}</strong>
+        <small>{% if ps5_workers > 0 %}Ready for decrypt, encrypt, and sign jobs.{% else %}Connect a console to use save operations.{% endif %}</small>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Account profiles</div>
+        <strong>{{ profiles|length }}</strong>
+        <small>PSN Account IDs saved for signing.</small>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Recent jobs</div>
+        <strong>{{ jobs|length }}</strong>
+        <small>Your latest save processing activity.</small>
+    </div>
+</div>
+
+{% if ps5_workers == 0 %}
+<div class="setup-callout">
+    <div>
+        <h3>Connect your PS5 to unlock save operations</h3>
+        <p>Create a worker key, put it in <code>/data/garlic/config.ini</code> on your console, and load <code>garlic-worker-ps5.elf</code> through elfldr. The worker then appears here automatically.</p>
+    </div>
+    <a class="btn" href="{{ url_for('contribute.contribute') }}">Set up PS5 worker</a>
+</div>
+{% endif %}
+
+<div class="quick-grid" aria-label="Quick actions">
+    {% if ps5_workers > 0 %}
+    <a class="quick-card" href="{{ url_for('decrypt.decrypt') }}">
+        <strong>Decrypt a save</strong>
+        <span>Upload an encrypted PS5 save and get editable files.</span>
+    </a>
+    <a class="quick-card" href="{{ url_for('encrypt.encrypt') }}">
+        <strong>Encrypt &amp; resign</strong>
+        <span>Repackage edited files and sign for your account.</span>
+    </a>
+    <a class="quick-card" href="{{ url_for('createsave.createsave') }}">
+        <strong>Create a save</strong>
+        <span>Build a new PS5 save from raw files.</span>
+    </a>
+    {% else %}
+    <div class="quick-card is-locked">
+        <strong>Decrypt a save</strong>
+        <span>Locked until a PS5 worker is online.</span>
+    </div>
+    <div class="quick-card is-locked">
+        <strong>Encrypt &amp; resign</strong>
+        <span>Locked until a PS5 worker is online.</span>
+    </div>
+    <div class="quick-card is-locked">
+        <strong>Create a save</strong>
+        <span>Locked until a PS5 worker is online.</span>
+    </div>
+    {% endif %}
+    <a class="quick-card" href="{{ url_for('tools.sfo_viewer') }}">
+        <strong>Inspect a param.sfo</strong>
+        <span>Read PS5 save metadata in your browser.</span>
+    </a>
+</div>
+
+<div class="dash-cols">
+    <section class="panel" style="overflow: visible; position: relative; z-index: 10;">
+        <h2>PS5 Account Profiles</h2>
+        <p style="font-size:0.82rem; margin-bottom:0.9rem;">Add the PSN Account ID that owns the save. The worker signs output for this account.</p>
+        <form method="POST" action="{{ url_for('main.create_profile') }}" class="inline-form" style="margin-bottom:1rem;">
+            <input type="text" name="name" placeholder="Profile name" required maxlength="20" style="flex:1; min-width:130px;">
+            <input type="text" name="account_id" placeholder="Account ID (16 hex chars)" required pattern="[0-9a-fA-F]{16}" maxlength="16" style="flex:1; min-width:190px;">
+            <button type="submit">Add Profile</button>
+            <span onclick="document.getElementById('accid-modal').style.display='flex'" style="cursor:pointer; color:var(--text-2); font-size:0.78rem; text-decoration:underline;">Where do I find it?</span>
+        </form>
+
+        {% if profiles %}
+        <div class="account-table-wrap">
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Account ID</th><th>Remote Play ID</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for p in profiles %}
+                <tr>
+                    <td>{{ p.name }}</td>
+                    <td><code>{{ p.account_id | to_usb_id }}</code></td>
+                    <td><code class="rp-copy" style="font-size:0.76rem; cursor:pointer" title="Click to copy">{{ p.account_id | to_rp_id }}</code></td>
+                    <td style="position: relative;">
+                        <span class="dots-menu-btn" onclick="var m=this.nextElementSibling;document.querySelectorAll('.dots-menu').forEach(function(x){if(x!==m)x.style.display='none'});m.style.display=m.style.display==='block'?'none':'block'" style="cursor:pointer; font-size:1.2rem; padding:0 0.5rem;">&#8942;</span>
+                        <div class="dots-menu" style="display:none; position:absolute; right:0; top:1.8rem; background:#0b1526; border:1px solid rgba(160,200,255,.15); border-radius:8px; z-index:20; min-width:160px; box-shadow:0 4px 12px rgba(0,0,0,0.5);">
+                            <form method="POST" action="{{ url_for('main.swap_endian', profile_id=p.id) }}">
+                                <button type="submit" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.8rem; cursor:pointer; color:var(--text-1);">Swap Endian <span onclick="event.preventDefault();event.stopPropagation();document.getElementById('endian-modal').style.display='flex'" style="display:inline-block; width:1.1rem; height:1.1rem; line-height:1.1rem; text-align:center; border-radius:50%; border:1px solid var(--text-3); color:var(--text-3); font-size:0.7rem; cursor:pointer; vertical-align:middle;">?</span></button>
+                            </form>
+                            <form method="POST" action="{{ url_for('main.delete_profile', profile_id=p.id) }}">
+                                <button type="submit" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.8rem; cursor:pointer; color:var(--red);">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}
+        <div class="empty-state">No profiles yet. Add one above before you encrypt or resign a save.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Recent Jobs</h2>
+        {% if jobs %}
+        <table>
+            <thead>
+                <tr><th>Operation</th><th>Status</th><th>Created</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td>{{ job.operation }}</td>
+                    <td><span class="status-{{ job.status }}">{{ job.status }}</span></td>
+                    <td style="font-size:0.74rem; color:var(--text-2);">{{ job.created_at }}</td>
+                    <td><a href="{{ url_for('jobs.job_status', job_id=job.id) }}">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">No jobs yet. Your save jobs will appear here with their status and logs.</div>
+        {% endif %}
+    </section>
+</div>
+
+<div id="accid-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:100; align-items:center; justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-card">
+        <h3>Finding your PS5 Account ID</h3>
+        <ol>
+            <li>Your Account ID is 16 hex characters. It is the folder name that holds your PS5 save data.</li>
+            <li>On a jailbroken PS5, open <strong>Garlic SaveMgr</strong> or <strong>GarlicTransfer</strong> and read the current account ID.</li>
+            <li>If you have an older PS4-format save on USB, it is the folder name under <code>USB:/PS4/SAVEDATA/</code>.</li>
+        </ol>
+        <p style="font-size:0.8rem; margin-bottom:1rem;">Example: <code>3e338f700e51db91</code></p>
+        <button onclick="document.getElementById('accid-modal').style.display='none'" style="width:100%;">Got it</button>
+    </div>
+</div>
+
+<div id="endian-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:100; align-items:center; justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-card" style="max-width:420px;">
+        <h3>Swap byte order</h3>
+        <p style="font-size:0.84rem;">An Account ID can be stored in little-endian or big-endian byte order. Use <strong>Swap Endian</strong> if the console reports that a save belongs to a different user.</p>
+        <button onclick="document.getElementById('endian-modal').style.display='none'" style="width:100%;">OK</button>
+    </div>
+</div>
+<script>
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.dots-menu-btn') && !e.target.closest('.dots-menu')) {
+        document.querySelectorAll('.dots-menu').forEach(function(m) { m.style.display = 'none'; });
+    }
+});
+</script>
+{% endblock %}

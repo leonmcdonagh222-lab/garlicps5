@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}PS5 Worker{% endblock %}
+{% block content %}
+<div class="worker-hero">
+    <div>
+        <div class="eyebrow" style="font-size:0.68rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--cyan); font-weight:600; margin-bottom:0.5rem;">CONSOLE CONNECTION</div>
+        <h1>Connect a PS5 worker</h1>
+        <p>The worker is a small payload that runs on your jailbroken PS5. It lets this server decrypt, encrypt, and sign PS5 saves. Generate a key below, add it to your worker config, and load the payload.</p>
+    </div>
+    {% if ps5_workers > 0 %}
+    <span class="dash-pill online"><span class="dot"></span> {{ ps5_workers }} PS5 online</span>
+    {% else %}
+    <span class="dash-pill offline"><span class="dot"></span> No PS5 online</span>
+    {% endif %}
+</div>
+
+{% if new_key %}
+<section class="panel" style="border-color: rgba(34,197,94,0.4); background: linear-gradient(120deg, rgba(34,197,94,0.08), rgba(10,132,255,0.05));">
+    <h2>New PS5 worker key</h2>
+    <p style="color:var(--text-1); margin-bottom:0.6rem;">Copy this key now. It is shown only once.</p>
+    <div class="key-box">
+        <code id="new-key">{{ new_key }}</code>
+        <button type="button" onclick="copyKey()" class="btn-small" style="white-space:nowrap;">Copy key</button>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Worker config</h2>
+    <p style="color:var(--text-1); margin-bottom:0.6rem;">Save this as <code>/data/garlic/config.ini</code> on your PS5.</p>
+    <div class="config-box">
+<pre id="config-worker">serverHost={{ worker_host }}
+serverPort={{ worker_port }}
+workerKey={{ new_key }}
+pollInterval=30</pre>
+        <button type="button" onclick="copyEl('config-worker')" class="btn-small copy-btn">Copy config</button>
+    </div>
+    <p style="font-size:0.78rem; margin:0.75rem 0 0;">The values above come from this server address. Your PS5 must be able to reach <code>{{ worker_host }}:{{ worker_port }}</code> over plain HTTP. For a local server, set <code>WORKER_SERVER_HOST</code> to your computer's LAN IP and <code>WORKER_SERVER_PORT</code> to <code>5000</code> in <code>.env</code>, then reload this page.</p>
+</section>
+<script>
+function copyKey() {
+    const key = document.getElementById('new-key').textContent;
+    navigator.clipboard.writeText(key);
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy key', 1500);
+}
+function copyEl(id) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text);
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy config', 1500);
+}
+</script>
+{% endif %}
+
+<section class="panel">
+    <h2>Generate a worker key</h2>
+    {% if key_generation_enabled %}
+    <form method="POST" action="{{ url_for('contribute.contribute') }}" class="inline-form">
+        <input type="text" name="name" placeholder="Key name (e.g. Living room PS5)" required maxlength="64" style="flex:1; min-width:220px;">
+        <button type="submit">Generate key</button>
+    </form>
+    <p style="font-size:0.78rem; margin:0.7rem 0 0;">Use one key per console. Revoke a key here if you stop using that worker.</p>
+    {% else %}
+    <p style="color:var(--text-2); margin:0;">Worker key generation is disabled. Existing keys still work. An admin can enable it from the admin page.</p>
+    {% endif %}
+</section>
+
+{% if keys %}
+<section class="panel">
+    <h2>Your PS5 worker keys</h2>
+    <table>
+        <thead>
+            <tr><th>Name</th><th>Status</th><th>PS5 link</th><th>Uptime</th><th>Jobs</th><th>Success</th><th>Created</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for k in keys %}
+            <tr>
+                <td>{{ k.name }}</td>
+                <td>
+                    {% if not k.is_active %}
+                    <span class="status-failed">revoked</span>
+                    {% elif k.is_suspended %}
+                    <span class="status-failed">suspended</span>
+                    {% else %}
+                    <span class="status-done">active</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if k.is_online and k.ps5_online %}
+                    <span class="status-done">PS5 online</span>
+                    {% elif k.is_online and k.ps4_online %}
+                    <span style="color:var(--amber);">PS4 only, needs PS5</span>
+                    {% else %}
+                    <span style="color:var(--text-2);">offline</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if k.is_online and k.ps5_online and k.online_since %}
+                    <span class="uptime" data-since="{{ k.online_since }}">—</span>
+                    {% else %}
+                    <span style="color:var(--text-3);">—</span>
+                    {% endif %}
+                </td>
+                <td>{{ k.jobs_completed or 0 }}</td>
+                <td>
+                    {% if k.stats_total > 0 %}
+                    {% set rate = (k.stats_done * 100 / k.stats_total) | round(1) %}
+                    <span style="color: {% if rate >= 90 %}var(--green){% elif rate >= 70 %}var(--amber){% else %}var(--red){% endif %};">{{ rate }}%</span>
+                    <span style="color: var(--text-3); font-size: 0.72rem;">({{ k.stats_done }}/{{ k.stats_total }})</span>
+                    {% else %}
+                    <span style="color: var(--text-3);">—</span>
+                    {% endif %}
+                </td>
+                <td style="font-size:0.74rem; color:var(--text-2);">{{ k.created_at }}</td>
+                <td style="display: flex; flex-direction: column; gap: 0.25rem;">
+                    {% if k.is_suspended %}
+                    <form method="POST" action="{{ url_for('contribute.reactivate_key', key_id=k.id) }}">
+                        <button type="submit" class="btn-small">Reactivate</button>
+                    </form>
+                    {% endif %}
+                    {% if k.is_active %}
+                    <form method="POST" action="{{ url_for('contribute.revoke_key', key_id=k.id) }}">
+                        <button type="submit" class="btn-small btn-danger">Revoke</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+
+<details class="panel setup-dropdown" open>
+    <summary><h2>PS5 worker setup</h2></summary>
+    <ol class="steps-list">
+        <li>Use a compatible <strong>jailbroken PS5</strong> and load <a href="https://github.com/ps5-payload-dev/elfldr" target="_blank" rel="noopener">PS5 elfldr</a>. It listens on TCP port 9021.</li>
+        <li>Download the open-source <a href="https://github.com/earthonion/garlic-worker/releases" target="_blank" rel="noopener">garlic-worker</a> release and take <code>garlic-worker-ps5.elf</code>. Keep the version at or above 1.6.6.</li>
+        <li>Generate a worker key above and copy the config shown on this page.</li>
+        <li>Over FTP, create <code>/data/garlic/</code> on the PS5 and save the config as <code>/data/garlic/config.ini</code>.</li>
+        <li>Send the payload from a PC on the same network:<br><code>cat garlic-worker-ps5.elf | nc -w 2 &lt;PS5_IP&gt; 9021</code></li>
+        <li>Wait for the PS5 notification. This page should change to <strong>PS5 online</strong> after the first poll (up to <code>pollInterval</code> seconds).</li>
+        <li><strong>Recommended:</strong> add the worker ELF to your Y2JB <code>autoloader.txt</code> so it starts with your jailbreak. Raise <code>pollInterval</code> to 60 or 120 to reduce load.</li>
+        <li><strong>Tip:</strong> in PS5 power settings, stop the console from entering rest mode while you plan to use save jobs.</li>
+    </ol>
+    <p style="font-size:0.78rem; margin:0.9rem 0 0;">Only run the worker on a console you own. Save modification can break saves and may break game or platform rules. Keep backups and read the <a href="{{ url_for('main.disclaimer') }}">disclaimer</a>.</p>
+</details>
+
+<script>
+function updateUptimes() {
+    document.querySelectorAll('.uptime[data-since]').forEach(el => {
+        const since = new Date(el.dataset.since + 'Z');
+        const diff = Math.floor((Date.now() - since.getTime()) / 1000);
+        if (diff < 0) { el.textContent = '—'; return; }
+        const d = Math.floor(diff / 86400);
+        const h = Math.floor((diff % 86400) / 3600);
+        const m = Math.floor((diff % 3600) / 60);
+        if (d > 0) el.textContent = d + 'd ' + h + 'h ' + m + 'm';
+        else if (h > 0) el.textContent = h + 'h ' + m + 'm';
+        else el.textContent = m + 'm';
+    });
+}
+updateUptimes();
+setInterval(updateUptimes, 60000);
+</script>
+{% endblock %}

@@ -1,0 +1,31 @@
+__pycache__/
+*.pyc
+.venv/
+*.db
+workspace/
+logs/
+UserSaves/
+.env
+.env.*
+!.env.example
+static/*.pkg
+static/*.elf
+titles.db
+*.bak.*
+=*
+prebuilt/
+
+# Backup files
+*.pre-*
+*.bak-*
+*.bak
+
+# Local review screenshots
+preview-*.png
+
+# Desktop build outputs and helper environments
+build/
+dist/
+.build-venv/
+release/
+*.spec.bak

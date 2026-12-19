@@ -1,0 +1,26 @@
+GarlicPS5 — PS5-focused custom fork
+===================================
+
+This project is an unofficial fork of HTOS-web, the web frontend for
+GarlicSaves, by earthonion (https://github.com/earthonion/HTOS-web).
+
+Upstream project: GarlicSaves / HTOS-web
+Upstream author: earthonion and contributors
+Upstream license: GNU General Public License v3.0 (GPL-3.0)
+PS5 save reverse engineering: c0w-ar
+HTOS: hzh (https://github.com/hzhreal/HTOS)
+cecie.nim: Team-Alua (https://github.com/Team-Alua/cecie.nim)
+Additional contributions: m2k7m
+
+GarlicPS5 changes:
+- PS5-only navigation and landing page
+- New "GarlicPS5" name, icon, color theme, and interface copy
+- A PS5-focused worker connection page and dashboard
+- PS5-only Title ID search over the existing titles database
+- Removal of upstream ads, donation links, social links, and PGP footer
+- Local preview defaults
+
+GarlicPS5 is not affiliated with, endorsed by, or sponsored by GarlicSaves,
+earthonion, Sony, or PlayStation.
+
+The whole project is distributed under GPL-3.0. See LICENSE.

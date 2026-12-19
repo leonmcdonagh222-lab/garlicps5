@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Launch GarlicPS5 desktop app from source on Linux.
+set -e
+cd "$(dirname "$0")/.."
+if [ -x ".venv/bin/python" ]; then
+  exec .venv/bin/python desktop.py "$@"
+fi
+exec python3 desktop.py "$@"

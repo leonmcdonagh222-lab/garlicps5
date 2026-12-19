@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=GarlicPS5
+Comment=PS5 save toolkit
+Exec=GarlicPS5
+Icon=garlicps5
+Terminal=false
+Categories=Utility;Game;
+StartupWMClass=GarlicPS5

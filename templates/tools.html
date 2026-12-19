@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}PS5 Tools{% endblock %}
+{% block content %}
+<h1>PS5 tools</h1>
+<p>Utilities for PS5 save files, title IDs, game updates, and error codes. Tools marked "in browser" do not upload your files.</p>
+
+<div style="display:flex; flex-wrap:wrap; gap:1rem; margin-top:1.5rem;">
+    <a href="{{ url_for('tools.sfo_viewer') }}" class="card" style="text-decoration:none; flex:1; min-width:250px; max-width:360px; padding:1.25rem;">
+        <h3 style="margin:0 0 0.4rem;">param.sfo Viewer</h3>
+        <p style="font-size:0.82rem; color:var(--text-2); margin:0;">Drop a PS5 <code>param.sfo</code> or a ZIP to view title, title ID, category, version, and account fields. Runs in your browser.</p>
+    </a>
+    <a href="{{ url_for('tools.title_lookup') }}" class="card" style="text-decoration:none; flex:1; min-width:250px; max-width:360px; padding:1.25rem;">
+        <h3 style="margin:0 0 0.4rem;">PS5 Title ID Lookup</h3>
+        <p style="font-size:0.82rem; color:var(--text-2); margin:0;">Search PS5 titles by game name or PPSA title ID. Region and PSN links included.</p>
+    </a>
+    <a href="{{ url_for('tools.ps5_updates') }}" class="card" style="text-decoration:none; flex:1; min-width:250px; max-width:360px; padding:1.25rem;">
+        <h3 style="margin:0 0 0.4rem;">PS5 Update Lookup</h3>
+        <p style="font-size:0.82rem; color:var(--text-2); margin:0;">Read a PS5 title's version XML or <code>_sc.pkg</code> URL to see its latest update version, firmware requirement, size, and package URL.</p>
+    </a>
+    <a href="{{ url_for('tools.error_lookup') }}" class="card" style="text-decoration:none; flex:1; min-width:250px; max-width:360px; padding:1.25rem;">
+        <h3 style="margin:0 0 0.4rem;">Error Code Lookup</h3>
+        <p style="font-size:0.82rem; color:var(--text-2); margin:0;">Search PS5 error codes by CE number, hex value, SCE constant, or description.</p>
+    </a>
+    <a href="{{ url_for('saveeditor.saveeditor') }}" class="card" style="text-decoration:none; flex:1; min-width:250px; max-width:360px; padding:1.25rem;">
+        <h3 style="margin:0 0 0.4rem;">UE4/UE5 Save Editor</h3>
+        <p style="font-size:0.82rem; color:var(--text-2); margin:0;">Inspect and edit decrypted Unreal Engine 4/5 save files in your browser. Useful for many PS5 games.</p>
+    </a>
+    <a href="https://bucanero.github.io/apollo-patcher/" target="_blank" rel="noopener" class="card" style="text-decoration:none; flex:1; min-width:250px; max-width:360px; padding:1.25rem;">
+        <h3 style="margin:0 0 0.4rem;">Patch Save <span style="font-size:0.7em; color:var(--text-2); vertical-align:super;">&#8599;</span></h3>
+        <p style="font-size:0.82rem; color:var(--text-2); margin:0;">Apply cheats and patches to a decrypted save with Apollo Patcher by bucanero. Opens in a new tab.</p>
+    </a>
+    <a href="https://bucanero.github.io/save-decrypters/" target="_blank" rel="noopener" class="card" style="text-decoration:none; flex:1; min-width:250px; max-width:360px; padding:1.25rem;">
+        <h3 style="margin:0 0 0.4rem;">Save Decrypters <span style="font-size:0.7em; color:var(--text-2); vertical-align:super;">&#8599;</span></h3>
+        <p style="font-size:0.82rem; color:var(--text-2); margin:0;">Decrypt and encrypt saves for supported games in your browser, by bucanero. Opens in a new tab.</p>
+    </a>
+</div>
+{% endblock %}

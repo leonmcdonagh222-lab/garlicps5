@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<h1>About GarlicPS5</h1>
+<p>GarlicPS5 is an unofficial, PS5-only fork of the open-source <a href="https://github.com/earthonion/HTOS-web" target="_blank" rel="noopener">GarlicSaves / HTOS-web</a> project. It keeps the PS5 save engine and tools, removes the PS4 navigation, and adds a new PS5-focused interface and worker setup flow.</p>
+
+<section class="panel">
+    <h2>What runs where</h2>
+    <ul class="steps-list">
+        <li><strong>On this server:</strong> accounts, account profiles, job queue, file handling, save library, and browser tools.</li>
+        <li><strong>On your PS5:</strong> the protected save work (decrypt, encrypt, and sign). It runs through the open-source <code>garlic-worker</code> payload on a compatible jailbroken PS5.</li>
+        <li><strong>In your browser:</strong> the param.sfo viewer, UE4/UE5 save editor, title lookup, and most lookup tools. File contents for the param.sfo viewer never leave your device.</li>
+    </ul>
+</section>
+
+<section class="panel">
+    <h2>Credits</h2>
+    <ul class="steps-list">
+        <li><strong>Garlic Saves / HTOS-web</strong> by <a href="https://github.com/earthonion" target="_blank" rel="noopener">earthonion</a> — original web app and worker</li>
+        <li><strong>PS5 save reverse engineering</strong> by <a href="https://github.com/c0w-ar" target="_blank" rel="noopener">c0w-ar</a></li>
+        <li><strong>HTOS</strong> by <a href="https://github.com/hzhreal" target="_blank" rel="noopener">hzh</a></li>
+        <li><strong>cecie.nim</strong> by <a href="https://github.com/Team-Alua" target="_blank" rel="noopener">Team-Alua</a></li>
+        <li><strong>Contributions</strong> by <a href="https://github.com/m2k7m" target="_blank" rel="noopener">m2k7m</a></li>
+    </ul>
+</section>
+
+<section class="panel">
+    <h2>Source and license</h2>
+    <ul class="steps-list">
+        <li><a href="https://github.com/earthonion/HTOS-web" target="_blank" rel="noopener">HTOS-web</a> — web frontend this fork is based on</li>
+        <li><a href="https://github.com/earthonion/garlic-worker" target="_blank" rel="noopener">garlic-worker</a> — PS5 save processing payload</li>
+        <li><a href="https://github.com/earthonion/garlic-savemgr" target="_blank" rel="noopener">garlic-savemgr</a> — local PS5 save manager and browser files</li>
+        <li><a href="https://github.com/ps5-payload-dev/elfldr" target="_blank" rel="noopener">PS5 elfldr</a> — payload loader</li>
+    </ul>
+    <p style="margin-top:1rem; font-size:0.82rem;">The original project is free software under GPL-3.0. This fork keeps that license. GarlicPS5 is not affiliated with or endorsed by GarlicSaves, earthonion, Sony, or PlayStation.</p>
+</section>
+
+<section class="panel">
+    <h2>Safety</h2>
+    <p style="margin:0; font-size:0.86rem;">Modified saves can corrupt game progress, and save editing may break game or platform rules. Always keep an untouched backup of your original save. Read the <a href="{{ url_for('main.disclaimer') }}">full disclaimer</a> before you use save operations.</p>
+</section>
+{% endblock %}
