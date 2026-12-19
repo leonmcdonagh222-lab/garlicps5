@@ -1,0 +1,57 @@
+name: Publish custom Save Garage
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify custom Save Garage files
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          cd assets
+          get_tmp() {
+            page="$(curl -fsSL --retry 3 "$1")"
+            link="$(printf '%s' "$page" | grep -oE 'https://tmpfiles\.org/dl/[^\"]+' | head -1)"
+            test -n "$link"
+            curl -fsSL --retry 3 --retry-delay 5 "$link" -o "$2"
+          }
+          get_tmp "https://tmpfiles.org/wgACs6ThJzRN/savegarage-1.66.0-windows-x64.zip" "SaveGarage-1.66.0-windows-x64.zip"
+          get_tmp "https://tmpfiles.org/w1AKsvTWdSEz/savegarage-1.66.0-macos.zip" "SaveGarage-1.66.0-macos.zip"
+          curl -fsSL --retry 3 "https://pomf2.lain.la/f/774v5tyx.tar.gz" -o "SaveGarage-1.66.0-linux-x64.tar.gz"
+          curl -fsSL --retry 3 "https://pomf2.lain.la/f/eqy3yjf4.txt" -o SHA256SUMS.txt
+          curl -fsSL --retry 3 "https://pomf2.lain.la/f/fy1hbtpz.patch" -o josiah-saves-save-garage.patch
+          curl -fsSL --retry 3 "https://pomf2.lain.la/f/f8tnp41r.txt" -o README-Josiah-Saves-SaveGarage.txt
+          sha256sum -c SHA256SUMS.txt
+          ls -lh
+
+      - name: Publish custom Save Garage release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="save-garage-custom-1.66.0"
+          NOTES="Save Garage 1.66.0 custom build for Josiah Saves.
+
+          This build links to Josiah Saves at http://127.0.0.1:47321. Start Josiah Saves first, then sign in from Save Garage. The server URL is saved in config.json, and Save Garage auto-updates from official signed Save Garage releases, so the Josiah Saves link is kept.
+
+          Downloads:
+          - Windows: SaveGarage-1.66.0-windows-x64.zip (portable; unzip and run Start Save Garage.bat)
+          - macOS: SaveGarage-1.66.0-macos.zip (unzip and run Start Save Garage.command)
+          - Linux: SaveGarage-1.66.0-linux-x64.tar.gz (extract and run ./SaveGarage --open)
+          - Source patch and README are included.
+
+          Save Garage is by NotHGM and contributors, GPL-3.0."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" assets/* --clobber
+          else
+            gh release create "$TAG" assets/* \
+              --target main \
+              --title "Save Garage 1.66.0 - Josiah Saves custom build" \
+              --notes "$NOTES"
+          fi
