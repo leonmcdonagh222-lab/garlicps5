@@ -1,4 +1,4 @@
-// Josiah Modz custom build: always the white and blue PS5 theme; nothing goes to the original servers.
+// Josiah Modz custom build: always the white and blue PS5 theme, and nothing goes to the original servers.
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -10,58 +10,131 @@
   try { localStorage.setItem('save-garage-theme', 'light'); } catch (e) {}
   new MutationObserver(lockTheme).observe(root, {attributes: true, attributeFilter: ['data-theme', 'data-palette']});
 
-  // Original Save Garage, GarlicSaves, Discord, Velocity and GitHub services are off.
-  var BLOCK = ['savegarage.dev', 'garlicsaves.com', 'api.vty.dev', 'discord.com', 'discord.gg', 'discordapp.com', 'api.github.com'];
-  function hostOf(u) { try { return new URL(String(u), location.href).hostname.toLowerCase(); } catch (e) { return ''; } }
+  // Nothing in the page may contact any server except this app's own local server.
+  var OWN = (location.hostname || '').toLowerCase();
+  function localHost(h) {
+    return !h || h === OWN || h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]';
+  }
+  function hostOf(u) {
+    try {
+      var x = new URL(String(u), location.href);
+      if (x.protocol === 'blob:' || x.protocol === 'data:' || x.protocol === 'about:') return '';
+      return x.hostname.toLowerCase();
+    } catch (e) { return ''; }
+  }
   function blocked(u) {
     var h = hostOf(u);
-    return !!h && BLOCK.some(function (d) { return h === d || h.slice(-(d.length + 1)) === '.' + d; });
+    return !!h && !localHost(h);
   }
   if (window.fetch) {
     var realFetch = window.fetch.bind(window);
     window.fetch = function (input, init) {
       var u = typeof input === 'string' ? input : (input && input.url) || '';
-      if (blocked(u)) return Promise.reject(new TypeError('This custom build does not contact the original servers.'));
+      if (blocked(u)) return Promise.reject(new TypeError('This custom build does not contact other servers.'));
       return realFetch(input, init);
     };
   }
   if (window.XMLHttpRequest) {
-    var realOpen = XMLHttpRequest.prototype.open, realSend = XMLHttpRequest.prototype.send;
-    XMLHttpRequest.prototype.open = function (method, url) { this.__sgBlocked = blocked(url); return realOpen.apply(this, arguments); };
-    XMLHttpRequest.prototype.send = function () { if (this.__sgBlocked) { this.__sgBlocked = false; return; } return realSend.apply(this, arguments); };
+    var realOpen = XMLHttpRequest.prototype.open;
+    var realSend = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      this.__sgBlocked = blocked(url);
+      return realOpen.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.send = function () {
+      if (this.__sgBlocked) { this.__sgBlocked = false; return; }
+      return realSend.apply(this, arguments);
+    };
   }
   if (navigator.sendBeacon) {
     var realBeacon = navigator.sendBeacon.bind(navigator);
     navigator.sendBeacon = function (url, data) { return blocked(url) ? false : realBeacon(url, data); };
   }
+  if (window.WebSocket) {
+    var RealWS = window.WebSocket;
+    window.WebSocket = new Proxy(RealWS, {construct: function (T, args) {
+      if (blocked(args[0])) throw new Error('This custom build does not contact other servers.');
+      return new T(args[0], args[1]);
+    }});
+  }
+  if (window.EventSource) {
+    var RealES = window.EventSource;
+    window.EventSource = new Proxy(RealES, {construct: function (T, args) {
+      if (blocked(args[0])) throw new Error('This custom build does not contact other servers.');
+      return new T(args[0], args[1]);
+    }});
+  }
 
-  // Remove premium, donation and Discord controls from every view as it is drawn.
-  var BAD = ['#discord-pill', '[data-sg-discord]', '.vip-link', '.support-link', '[data-act="vip"]', '[data-act="support"]',
-    '[data-view="discord"]', 'a[href*="discord.gg"]', 'a[href*="discord.com"]', 'a[href*="savegarage.dev"]', 'a[href*="garlicsaves.com"]'].join(',');
+  // Original Save Garage, GarlicSaves, GitHub, Discord and shop links are never left on screen.
+  var BAD_HOSTS = ['savegarage.dev', 'garlicsaves.com', 'api.vty.dev', 'vty.dev', 'discord.com', 'discord.gg',
+    'discordapp.com', 'github.com', 'api.github.com', 'raw.githubusercontent.com', 'ko-fi.com', 'patreon.com'];
+  function badLink(a) {
+    var h = hostOf(a.href || a.getAttribute('href') || '');
+    return !!h && BAD_HOSTS.some(function (d) { return h === d || h.slice(-(d.length + 1)) === '.' + d; });
+  }
+  function drop(el) { if (el && el.parentNode) el.remove(); }
+  function byText(sel, re) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      if (re.test((el.textContent || '').trim())) drop(el);
+    });
+  }
+  var BAD_SEL = [
+    '#discord-pill', '#support-pill', '#vip-pill', '#update-pill', '#update', '#discord',
+    '[data-sg-discord]', '.vip-link', '.support-link', '[data-act="vip"]', '[data-act="support"]',
+    '[data-act="update-open"]', '[data-act="update-check"]', '[data-act="update-auto"]',
+    '[data-view="discord"]', '[data-view="support"]', '.guide-link', '.st3-guide'
+  ].join(',');
+  function fixText() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      var t = n.nodeValue, o = t;
+      if (!t || !/Discord|Priority key|savegarage\.dev|official releases/i.test(t)) continue;
+      t = t.replace(/Have a Priority key\?[^]*?all it takes\.?/gi, '');
+      t = t.replace(/send them to us on Discord or GitHub/gi, 'send them to the developer');
+      t = t.replace(/on Discord or GitHub/gi, 'to the developer');
+      t = t.replace(/Discord or GitHub/gi, 'the developer');
+      t = t.replace(/on the Save Garage Discord/gi, 'in this build');
+      t = t.replace(/join (the )?save garage discord/gi, 'community');
+      if (/savegarage\.dev/i.test(t)) t = t.replace(/savegarage\.dev/gi, 'this custom build');
+      if (t !== o) n.nodeValue = t;
+    }
+  }
   function clean() {
     try {
-      document.querySelectorAll(BAD).forEach(function (el) { el.remove(); });
-      document.querySelectorAll('.faq-item, details, li').forEach(function (el) {
-        var t = (el.textContent || '').toLowerCase();
-        if (t.indexOf('get vip') >= 0 || t.indexOf('custom role') >= 0 || t.indexOf('support save garage') >= 0) {
-          if (t.length < 2500) el.remove();
+      document.querySelectorAll(BAD_SEL).forEach(drop);
+      document.querySelectorAll('a[href]').forEach(function (a) {
+        if (badLink(a)) {
+          var label = (a.textContent || '').trim();
+          if (/source|release|github|discord|savegarage|vip|support|tip|donat/i.test(label + ' ' + (a.className || ''))) {
+            drop(a);
+          } else {
+            a.removeAttribute('href');
+            a.style.pointerEvents = 'none';
+          }
         }
       });
+      byText('button, a, summary', /^(Check for updates|Update automatically|Release notes|Source and official releases|Join Discord|Support|Get VIP)$/i);
+      byText('p, div, details', /Have a Priority key\?/);
+      fixText();
+      var art = document.querySelector('.mast-art');
+      if (art) art.style.display = 'none';
+      var brandImg = document.querySelector('.brand img');
+      if (brandImg && !/\/pfp\.svg(\?|$)/.test(brandImg.getAttribute('src') || '')) brandImg.setAttribute('src', 'art/pfp.svg');
+      var sub = document.querySelector('.brand-sub');
+      if (sub) sub.textContent = 'Josiah Modz custom build';
+      var legal = document.querySelector('.legal');
+      if (legal && /NotHGM/.test(legal.textContent || '')) legal.innerHTML = 'Save Garage is by NotHGM and contributors, GPL-3.0. Josiah Modz custom build.';
     } catch (e) {}
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean); else clean();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean);
+  else clean();
   new MutationObserver(function () { if (!clean._q) clean._q = requestAnimationFrame(function () { clean._q = null; clean(); }); })
     .observe(document.documentElement, {childList: true, subtree: true});
 
-  function leaveDiscord() {
-    if (/discord/i.test(location.hash || '')) history.replaceState(null, '', location.pathname + location.search);
-    var m = document.getElementById('main');
-    if (m && /Join the Save Garage Discord/i.test(m.textContent || '')) { var pill = document.querySelector('.mast-pill'); if (pill) pill.click(); }
-  }
-  window.addEventListener('hashchange', leaveDiscord);
+  // Never follow a link to an original server, even from a click on something drawn late.
   document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest ? e.target.closest('[data-view="discord"], [data-act="vip"], [data-act="support"]') : null;
-    if (t) { e.preventDefault(); e.stopImmediatePropagation(); }
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (a && badLink(a)) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
-  document.addEventListener('DOMContentLoaded', leaveDiscord);
 })();
