@@ -1,0 +1,63 @@
+name: Publish GitHub release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Workflow run ID with installer artifacts"
+        required: true
+        default: "50511298722"
+      version:
+        description: "Release version"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download installer artifacts
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts
+          merge-multiple: true
+
+      - name: Build combined zip
+        run: |
+          mkdir -p publish
+          cp artifacts/* publish/
+          (cd artifacts && zip -q -r ../publish/GarlicPS5-${{ inputs.version }}-all-platforms.zip .)
+          ls -lh publish
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" publish/* --clobber
+          else
+            gh release create "$TAG" publish/* \
+              --target "$GITHUB_SHA" \
+              --title "GarlicPS5 ${VERSION}" \
+              --notes "GarlicPS5 ${VERSION} desktop installers for Windows, macOS, and Linux.
+
+Downloads:
+- Windows 10/11: GarlicPS5-Setup-${VERSION}.exe
+- macOS Apple Silicon: GarlicPS5-${VERSION}-macOS-AppleSilicon.dmg
+- macOS Intel: GarlicPS5-${VERSION}-macOS-Intel.dmg
+- Linux: .deb, .AppImage, or .tar.gz
+- All systems in one file: GarlicPS5-${VERSION}-all-platforms.zip
+
+No Python installation is needed. Builds are unsigned, so Windows SmartScreen or macOS Gatekeeper may warn you. Save decrypt, encrypt, and sign need a compatible jailbroken PS5 worker. Browser tools work without a console.
+
+Checksums are in SHA256SUMS.txt."
+          fi
