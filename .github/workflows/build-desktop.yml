@@ -10,9 +10,7 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.0.0"
-  SOURCE_BUNDLE_URL: "https://pomf2.lain.la/f/0o2w551x.tar.gz"
-  SOURCE_BUNDLE_SHA256: "02352f6b28434074e80b90e3a043ecf70e1a5e1b7f30e1c7d4da33c91ac540af"
+  APP_VERSION: "1.1.0"
 
 jobs:
   build:
@@ -24,39 +22,23 @@ jobs:
         include:
           - name: Windows 10/11 installer
             os: windows-latest
-            artifact: GarlicPS5-Windows
+            artifact: JosiahSaves-Windows
             arch: x64
           - name: macOS Apple Silicon installer
             os: macos-15
-            artifact: GarlicPS5-macOS-AppleSilicon
+            artifact: JosiahSaves-macOS-AppleSilicon
             arch: AppleSilicon
           - name: macOS Intel installer
             os: macos-15-intel
-            artifact: GarlicPS5-macOS-Intel
+            artifact: JosiahSaves-macOS-Intel
             arch: Intel
           - name: Linux installers
             os: ubuntu-22.04
-            artifact: GarlicPS5-Linux
+            artifact: JosiahSaves-Linux
             arch: x86_64
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Restore project source
-        if: hashFiles('desktop.py') == ''
-        shell: bash
-        run: |
-          cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 --retry-delay 5 "$SOURCE_BUNDLE_URL" -o garlicps5-source.tar.gz
-          echo "$SOURCE_BUNDLE_SHA256  garlicps5-source.tar.gz" | sha256sum -c -
-          tar -xzf garlicps5-source.tar.gz -C "$GITHUB_WORKSPACE"
-          cd "$GITHUB_WORKSPACE"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git add -f titles.db
-          git commit -m "Add GarlicPS5 source" || true
-          git push origin "HEAD:${GITHUB_REF_NAME}" || true
 
       - uses: actions/setup-python@v5
         with:
@@ -72,57 +54,56 @@ jobs:
         run: |
           python sync_titles.py || {
             test -f titles.db || { echo "Title database missing and sync failed" >&2; exit 1; }
-            echo "Title sync failed; using existing titles.db"
+            echo "Title sync failed; using the existing titles.db"
           }
 
       - name: Build app
-        run: pyinstaller packaging/garlicps5.spec --noconfirm
+        run: pyinstaller packaging/josiahsaves.spec --noconfirm
 
       - name: Smoke test Linux server mode
         if: runner.os == 'Linux'
         run: |
-          chmod +x dist/GarlicPS5
-          ./dist/GarlicPS5 --server --port 47654 --data-dir "$RUNNER_TEMP/garlicps5-data" > "$RUNNER_TEMP/garlicps5.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/garlicps5.pid"
+          chmod +x dist/JosiahSaves
+          ./dist/JosiahSaves --server --port 47654 --data-dir "$RUNNER_TEMP/josiahsaves-data" > "$RUNNER_TEMP/josiahsaves.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/josiahsaves.pid"
           for i in $(seq 1 60); do
             if curl -fsS -o /dev/null "http://127.0.0.1:47654/"; then break; fi
             sleep 0.5
           done
-          curl -fsS "http://127.0.0.1:47654/" | grep -q "GarlicPS5"
+          curl -fsS "http://127.0.0.1:47654/" | grep -q "Josiah Saves"
           curl -fsS "http://127.0.0.1:47654/tools/api/title-search?q=PPSA21564" | grep -q "ASTRO BOT"
-          kill "$(cat "$RUNNER_TEMP/garlicps5.pid")" || true
+          kill "$(cat "$RUNNER_TEMP/josiahsaves.pid")" || true
 
       - name: Smoke test Windows server mode
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath "dist\GarlicPS5.exe" -ArgumentList "--server","--port","47654","--data-dir","$env:RUNNER_TEMP\garlicps5-data" -PassThru
+          $p = Start-Process -FilePath "dist\JosiahSaves.exe" -ArgumentList "--server","--port","47654","--data-dir","$env:RUNNER_TEMP\josiahsaves-data" -PassThru
           $ok = $false
           for ($i = 0; $i -lt 90; $i++) {
             try {
               $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:47654/" -TimeoutSec 2
-              if ($r.Content -match "GarlicPS5") { $ok = $true; break }
+              if ($r.Content -match "Josiah Saves") { $ok = $true; break }
             } catch { Start-Sleep -Milliseconds 500 }
           }
           if (-not $ok) { throw "Windows build did not start its local server" }
           $title = (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:47654/tools/api/title-search?q=PPSA21564" -TimeoutSec 10).Content
           if ($title -notmatch "ASTRO BOT") { throw "Title lookup failed" }
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          Get-Process -Name "GarlicPS5" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Stop-Process -Id $p.Id -Force
 
       - name: Smoke test macOS server mode
         if: runner.os == 'macOS'
         run: |
-          codesign --force --deep --sign - dist/GarlicPS5.app
-          ./dist/GarlicPS5.app/Contents/MacOS/GarlicPS5 --server --port 47654 --data-dir "$RUNNER_TEMP/garlicps5-data" > "$RUNNER_TEMP/garlicps5.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/garlicps5.pid"
+          codesign --force --deep --sign - dist/JosiahSaves.app
+          ./dist/JosiahSaves.app/Contents/MacOS/JosiahSaves --server --port 47654 --data-dir "$RUNNER_TEMP/josiahsaves-data" > "$RUNNER_TEMP/josiahsaves.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/josiahsaves.pid"
           for i in $(seq 1 60); do
             if curl -fsS -o /dev/null "http://127.0.0.1:47654/"; then break; fi
             sleep 0.5
           done
-          curl -fsS "http://127.0.0.1:47654/" | grep -q "GarlicPS5"
+          curl -fsS "http://127.0.0.1:47654/" | grep -q "Josiah Saves"
           curl -fsS "http://127.0.0.1:47654/tools/api/title-search?q=PPSA21564" | grep -q "ASTRO BOT"
-          kill "$(cat "$RUNNER_TEMP/garlicps5.pid")" || true
+          kill "$(cat "$RUNNER_TEMP/josiahsaves.pid")" || true
 
       - name: Build Windows installer
         if: runner.os == 'Windows'
@@ -136,7 +117,7 @@ jobs:
           ) | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $nsis) { throw "makensis was not found" }
           & $nsis "packaging\windows-installer.nsi"
-          if (-not (Test-Path "release\GarlicPS5-Setup-$env:APP_VERSION.exe")) {
+          if (-not (Test-Path "release\JosiahSaves-Setup-$env:APP_VERSION.exe")) {
             throw "Windows installer was not created"
           }
 
@@ -145,38 +126,38 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $setup = "release\GarlicPS5-Setup-$env:APP_VERSION.exe"
+          $setup = "release\JosiahSaves-Setup-$env:APP_VERSION.exe"
           Start-Process -FilePath $setup -ArgumentList "/S" -Wait
-          $installDir = Join-Path $env:LOCALAPPDATA "Programs\GarlicPS5"
-          $exe = Join-Path $installDir "GarlicPS5.exe"
+          $installDir = Join-Path $env:LOCALAPPDATA "Programs\JosiahSaves"
+          $exe = Join-Path $installDir "JosiahSaves.exe"
           if (-not (Test-Path $exe)) { throw "Installed exe missing: $exe" }
-          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "GarlicPS5.lnk"
+          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "Josiah Saves.lnk"
           if (-not (Test-Path $desktop)) { throw "Desktop shortcut missing: $desktop" }
-          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\GarlicPS5\GarlicPS5.lnk"
+          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Josiah Saves\Josiah Saves.lnk"
           if (-not (Test-Path $startMenu)) { throw "Start Menu shortcut missing: $startMenu" }
-          $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GarlicPS5"
+          $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JosiahSaves"
           if (-not (Test-Path $reg)) { throw "Uninstall registry entry missing" }
           $version = (Get-ItemProperty $reg).DisplayVersion
           if ($version -ne $env:APP_VERSION) { throw "Wrong installed version: $version" }
 
-          $p = Start-Process -FilePath $exe -ArgumentList "--server","--port","47655","--data-dir","$env:RUNNER_TEMP\garlicps5-installed-data" -PassThru
+          $p = Start-Process -FilePath $exe -ArgumentList "--server","--port","47655","--data-dir","$env:RUNNER_TEMP\josiahsaves-installed-data" -PassThru
           $ok = $false
           for ($i = 0; $i -lt 90; $i++) {
             try {
               $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:47655/" -TimeoutSec 2
-              if ($r.Content -match "GarlicPS5") { $ok = $true; break }
+              if ($r.Content -match "Josiah Saves") { $ok = $true; break }
             } catch { Start-Sleep -Milliseconds 500 }
           }
           if (-not $ok) { throw "Installed Windows app did not start its local server" }
           $title = (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:47655/tools/api/title-search?q=PPSA21564" -TimeoutSec 10).Content
           if ($title -notmatch "ASTRO BOT") { throw "Installed app title lookup failed" }
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          Get-Process -Name "GarlicPS5" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-Process -Name "JosiahSaves" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
 
           $uninst = Join-Path $installDir "uninstall.exe"
           Start-Process -FilePath $uninst -ArgumentList "/S" -Wait
-          for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep -Milliseconds 500 }
+          for ($i = 0; $i -lt 40 -and (Test-Path $exe); $i++) { Start-Sleep -Milliseconds 500 }
           if (Test-Path $exe) { throw "Uninstall failed: app exe is still present" }
           if (Test-Path $reg) { throw "Uninstall failed: registry entry is still present" }
           if (Test-Path $startMenu) { throw "Uninstall failed: Start Menu shortcut is still present" }
@@ -185,37 +166,37 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           mkdir -p release dmg
-          cp -R dist/GarlicPS5.app dmg/
+          cp -R dist/JosiahSaves.app dmg/
           ln -s /Applications dmg/Applications
-          hdiutil create -volname "GarlicPS5" -srcfolder dmg -ov -format UDZO \
-            "release/GarlicPS5-${APP_VERSION}-macOS-${{ matrix.arch }}.dmg"
+          hdiutil create -volname "Josiah Saves" -srcfolder dmg -ov -format UDZO \
+            "release/JosiahSaves-${APP_VERSION}-macOS-${{ matrix.arch }}.dmg"
           rm -rf dmg
 
       - name: Test macOS disk image
         if: runner.os == 'macOS'
         run: |
-          dmg="release/GarlicPS5-${APP_VERSION}-macOS-${{ matrix.arch }}.dmg"
+          dmg="release/JosiahSaves-${APP_VERSION}-macOS-${{ matrix.arch }}.dmg"
           hdiutil verify "$dmg"
-          mount="$RUNNER_TEMP/gp-dmg-mount"
-          work="$RUNNER_TEMP/gp-dmg-app"
+          mount="$RUNNER_TEMP/js-dmg-mount"
+          work="$RUNNER_TEMP/js-dmg-app"
           rm -rf "$mount" "$work"
           mkdir -p "$mount" "$work"
           hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
           cleanup() { hdiutil detach "$mount" -quiet || true; }
           trap cleanup EXIT
-          test -d "$mount/GarlicPS5.app" || { echo "GarlicPS5.app missing from disk image" >&2; exit 1; }
+          test -d "$mount/JosiahSaves.app" || { echo "JosiahSaves.app missing from disk image" >&2; exit 1; }
           test -L "$mount/Applications" || { echo "Applications shortcut missing from disk image" >&2; exit 1; }
-          cp -R "$mount/GarlicPS5.app" "$work/"
-          app="$work/GarlicPS5.app"
-          test -x "$app/Contents/MacOS/GarlicPS5" || { echo "App executable missing" >&2; exit 1; }
+          cp -R "$mount/JosiahSaves.app" "$work/"
+          app="$work/JosiahSaves.app"
+          test -x "$app/Contents/MacOS/JosiahSaves" || { echo "App executable missing" >&2; exit 1; }
           codesign --verify --deep --strict "$app"
-          "$app/Contents/MacOS/GarlicPS5" --server --port 47655 --data-dir "$RUNNER_TEMP/gp-installed-data" > "$RUNNER_TEMP/gp-installed.log" 2>&1 &
+          "$app/Contents/MacOS/JosiahSaves" --server --port 47655 --data-dir "$RUNNER_TEMP/js-installed-data" > "$RUNNER_TEMP/js-installed.log" 2>&1 &
           app_pid=$!
           for i in $(seq 1 90); do
             if curl -fsS -o /dev/null "http://127.0.0.1:47655/"; then break; fi
             sleep 0.5
           done
-          curl -fsS "http://127.0.0.1:47655/" | grep -q "GarlicPS5"
+          curl -fsS "http://127.0.0.1:47655/" | grep -q "Josiah Saves"
           curl -fsS "http://127.0.0.1:47655/tools/api/title-search?q=PPSA21564" | grep -q "ASTRO BOT"
           kill "$app_pid" || true
           wait "$app_pid" 2>/dev/null || true
@@ -224,14 +205,14 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           chmod +x scripts/build-linux-packages.sh
-          bash scripts/build-linux-packages.sh dist/GarlicPS5 "${APP_VERSION}"
+          bash scripts/build-linux-packages.sh dist/JosiahSaves "${APP_VERSION}"
 
       - name: Upload Windows installer
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: release/GarlicPS5-Setup-${{ env.APP_VERSION }}.exe
+          path: release/JosiahSaves-Setup-${{ env.APP_VERSION }}.exe
           if-no-files-found: error
 
       - name: Upload macOS installer
@@ -239,7 +220,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: release/GarlicPS5-${{ env.APP_VERSION }}-macOS-${{ matrix.arch }}.dmg
+          path: release/JosiahSaves-${{ env.APP_VERSION }}-macOS-${{ matrix.arch }}.dmg
           if-no-files-found: error
 
       - name: Upload Linux installers
@@ -248,8 +229,8 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: |
-            release/GarlicPS5_${{ env.APP_VERSION }}_amd64.deb
-            release/GarlicPS5-${{ env.APP_VERSION }}-x86_64.AppImage
-            release/GarlicPS5-Linux-x86_64.tar.gz
+            release/JosiahSaves_${{ env.APP_VERSION }}_amd64.deb
+            release/JosiahSaves-${{ env.APP_VERSION }}-x86_64.AppImage
+            release/JosiahSaves-Linux-x86_64.tar.gz
             release/SHA256SUMS.txt
           if-no-files-found: error
