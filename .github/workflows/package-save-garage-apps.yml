@@ -264,8 +264,9 @@ jobs:
           EOF
           dpkg-deb --build --root-owner-group "$DEB" "release/SaveGarage_${SG_VERSION}_amd64.deb"
           dpkg-deb --info "release/SaveGarage_${SG_VERSION}_amd64.deb"
-          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "opt/savegarage/SaveGarage"
-          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "savegarage.desktop"
+          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" > build/deb-contents.txt
+          grep -q "opt/savegarage/SaveGarage" build/deb-contents.txt
+          grep -q "savegarage.desktop" build/deb-contents.txt
 
       - name: Add Linux apps to release
         env:
