@@ -1,0 +1,121 @@
+name: Save Garage 1.67.1 finalize
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  build:
+    name: Bump site, build portable Save Garage 1.67.1, start installers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bump site and installer script to 1.67.1
+        run: |
+          set -euo pipefail
+          python packaging/ps5-refresh/bump_site.py
+          git config user.name "Josiah Modz"
+          git config user.email "noreply@users.noreply.github.com"
+          git add -A -- . ':(exclude).github/workflows'
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "Bump site and installer to Save Garage 1.67.1"
+            git push origin HEAD:main
+          fi
+
+      - name: Build portable Save Garage 1.67.1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          OLD_TAG="save-garage-custom-1.66.0"
+          NEW_TAG="save-garage-custom-1.67.1"
+          OUT="dist-sg"
+          rm -rf "$OUT" work
+          mkdir -p "$OUT" work
+          swap() {
+            python packaging/ps5-refresh/patch_sg_package.py "$1" .
+            rm -f "$1/app/relay.token" "$1/app/ui/discord-invite.js"
+          }
+          gh release download "$OLD_TAG" -R "$REPO" -p "SaveGarage-1.66.0-windows-x64.zip" -O work/win.zip
+          mkdir -p work/win && unzip -q work/win.zip -d work/win
+          swap work/win/SaveGarage
+          (cd work/win && zip -q -r -9 "../../$OUT/SaveGarage-1.67.1-windows-x64.zip" SaveGarage)
+
+          gh release download "$OLD_TAG" -R "$REPO" -p "SaveGarage-1.66.0-macos.zip" -O work/mac.zip
+          mkdir -p work/mac && unzip -q work/mac.zip -d work/mac
+          swap work/mac/SaveGarage
+          (cd work/mac && zip -q -r -9 "../../$OUT/SaveGarage-1.67.1-macos.zip" SaveGarage)
+
+          cp -R work/win/SaveGarage/app work/linuxsrc
+          python -m pip install -q -r work/linuxsrc/requirements.txt pyinstaller
+          SRC="$GITHUB_WORKSPACE/work/linuxsrc"
+          (cd "$SRC" && python -m PyInstaller engine/main.py --name SaveGarage --onedir --noconfirm --clean \
+            --distpath "$GITHUB_WORKSPACE/work/dist-linux" --workpath "$GITHUB_WORKSPACE/work/pyi-linux" --specpath "$GITHUB_WORKSPACE/work/spec-linux" \
+            --paths "$SRC/engine" \
+            --add-data "$SRC/vendor:vendor" --add-data "$SRC/ui:ui" --add-data "$SRC/engine/workers:engine/workers" \
+            --add-data "$SRC/engine/bodysliders.json:." --add-data "$SRC/engine/npcclothes.json:." \
+            --add-data "$SRC/LICENSE:." --add-data "$SRC/NOTICE:." --add-data "$SRC/CREDITS.md:." --add-data "$SRC/README.md:." \
+            --hidden-import app --hidden-import money --hidden-import garlic --hidden-import savedit --hidden-import statnames \
+            --hidden-import bootstrap --hidden-import updater --hidden-import ed25519 --hidden-import tarfile --hidden-import secrets \
+            --hidden-import sqlite3 --hidden-import ipaddress --hidden-import select --hidden-import uuid --hidden-import hashlib \
+            --hidden-import tempfile --hidden-import argparse --hidden-import contextlib --hidden-import stat --hidden-import zipfile \
+            --hidden-import runpy --hidden-import urllib.parse \
+            --collect-all cryptography --collect-all psutil)
+          cat > work/dist-linux/SaveGarage/README.txt <<'TXT'
+          Save Garage for Linux - Josiah Saves custom build
+
+          Run ./SaveGarage --open (or ./SaveGarage --help for options). curl must be installed.
+          This build links to the Josiah Saves desktop app at http://127.0.0.1:47321.
+          Start Josiah Saves first, then sign in from Save Garage.
+          It does not update itself and does not call the original Save Garage, GarlicSaves, Discord, Velocity or GitHub servers.
+          Premium, donation and Discord features are removed.
+          The saved Josiah Saves link is kept in ~/.local/share/SaveGarage/config.json.
+          Saves and backups are kept in ~/.local/share/SaveGarage.
+          TXT
+          printf '{\n "flavour": "linux",\n "version": "1.67.1",\n "files": [\n  "README.txt",\n  "SaveGarage",\n  "_internal",\n  "build.json"\n ]\n}\n' > work/dist-linux/SaveGarage/build.json
+          (cd work/dist-linux && tar -czf "$GITHUB_WORKSPACE/$OUT/SaveGarage-1.67.1-linux-x64.tar.gz" SaveGarage)
+
+          mkdir -p work/verify work/vdata
+          tar -xzf "$OUT/SaveGarage-1.67.1-linux-x64.tar.gz" -C work/verify
+          SAVEGARAGE_DATA="$GITHUB_WORKSPACE/work/vdata" work/verify/SaveGarage/SaveGarage --no-browser --port 7301 > work/v.log 2>&1 &
+          VPID=$!
+          for i in $(seq 1 40); do curl -fsS -o /dev/null http://127.0.0.1:7301/api/state && break; sleep 0.5; done
+          curl -fsS http://127.0.0.1:7301/api/state | grep -q '"version": "1.67.1"'
+          curl -fsS http://127.0.0.1:7301/api/models3d | grep -q "3D models are off in this custom build"
+          curl -fsS http://127.0.0.1:7301/api/state | grep -q '"mode": "off"'
+          curl -fsS http://127.0.0.1:7301/ | grep -q 'ps5-theme.js'
+          ! curl -fsS http://127.0.0.1:7301/ | grep -q 'discord-invite.js'
+          kill "$VPID" || true
+          wait "$VPID" 2>/dev/null || true
+          echo "LINUX_SMOKE_OK"
+
+          cat > "$OUT/README-Josiah-Saves-SaveGarage.txt" <<'TXT'
+          Save Garage 1.67.1 custom build for Josiah Saves
+          White and blue PS5 theme with the matching profile picture, local Josiah Saves sign-in.
+          Start Josiah Saves first, then sign in from Save Garage.
+          No premium plans, subscriptions, donations, Discord links or calls to the original Save Garage, GarlicSaves, Velocity or GitHub servers.
+          Save Garage is by NotHGM and contributors, GPL-3.0. This build keeps that credit.
+          TXT
+          (cd "$OUT" && sha256sum SaveGarage-1.67.1-* README-Josiah-Saves-SaveGarage.txt > SHA256SUMS.txt)
+          NOTES="Custom Save Garage 1.67.1 for JOSIAHMODZ7. White and blue PS5 header with the matching profile picture. No network calls to the original Save Garage, GarlicSaves, Velocity, Discord or GitHub servers, on Windows, macOS and Linux. Update controls and premium or Discord text are removed. Sign-in goes through local Josiah Saves at http://127.0.0.1:47321. GPL-3.0 credit kept for NotHGM and contributors."
+          if gh release view "$NEW_TAG" -R "$REPO" >/dev/null 2>&1; then
+            gh release upload "$NEW_TAG" "$OUT"/* --clobber -R "$REPO"
+          else
+            gh release create "$NEW_TAG" "$OUT"/* --target main --title "Save Garage custom 1.67.1 (Josiah Modz)" --notes "$NOTES" -R "$REPO"
+          fi
+          echo "PORTABLE_UPLOADED"
+          gh workflow run package-save-garage-apps.yml --ref main -R "$REPO" \
+            -f version=1.67.1 -f tag=save-garage-custom-1.67.1
+          echo "INSTALLERS_STARTED"
