@@ -1,0 +1,29 @@
+/* JOSIAH MODZ PS5 theme: white surfaces, PlayStation blue accents */
+:root {
+  --ink: #07162b; --deep: #ffffff; --plum: #e7f1fc;
+  --pink: #0070d1; --hot: #0a84ff; --gold: #0070d1; --cyan: #0a84ff;
+  --violet: #005cb8; --lime: #0070d1;
+  --text: #07162b; --muted: #36526f; --line: rgba(7, 54, 107, .16);
+}
+body { background: linear-gradient(180deg, #f2f7fd 0%, #e7f1fc 46%, #f2f7fd 100%) !important; color: #07162b !important; }
+body::before { opacity: .5 !important; background-image: linear-gradient(rgba(0, 80, 170, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 80, 170, .05) 1px, transparent 1px) !important; }
+.topbar, .topbar-shell { background: linear-gradient(135deg, #003a8c 0%, #0070d1 55%, #2aa3ff 100%) !important; border-bottom-color: transparent !important; }
+.topbar a, .top-links, .top-links a { color: #ffffff !important; }
+.top-links .nav-pill { background: #ffffff !important; color: #005cb8 !important; }
+.brand-mark, .btn-primary { background: linear-gradient(135deg, #0070d1, #0a84ff) !important; color: #ffffff !important; }
+.btn-ghost { color: #005cb8 !important; border-color: #0070d1 !important; background: #ffffff !important; }
+.ticker { background: #e7f1fc !important; }
+.ticker * { color: #005cb8 !important; }
+.stat, .card, .app-card, .panel, .faq, .answer, .box, details { background: #ffffff !important; color: #07162b !important; border-color: rgba(0, 112, 209, .18) !important; box-shadow: 0 18px 50px -30px rgba(0, 70, 160, .45) !important; }
+.app-card::before, .card::before { background: linear-gradient(90deg, #0070d1, #0a84ff, #38bdf8) !important; }
+.app-glow { background: radial-gradient(circle, rgba(0, 112, 209, .22), transparent 68%) !important; }
+.card .pfp, .app-card .pfp { background: #ffffff !important; box-shadow: 0 8px 24px -10px rgba(0, 112, 209, .55) !important; }
+.hero p, .section-head p, .app-card .desc, .feature-list li, .answer, .muted { color: #36526f !important; }
+.app-card .desc strong, .feature-list li b, .answer b { color: #07162b !important; }
+h1, h2, h3, .answer, .section-head h2, .app-card h3 { color: #07162b !important; }
+.section-tag, .kicker, .app-badge, .stat strong { color: #005cb8 !important; }
+.sun, .hero-art, .glow-orb { background: radial-gradient(circle at 35% 30%, #ffffff 0 18%, #7dd3fc 42%, #0070d1 100%) !important; box-shadow: 0 0 70px rgba(0, 112, 209, .35) !important; }
+.tick { background: rgba(0, 112, 209, .12) !important; color: #0070d1 !important; }
+.dl-row { background: #f2f7fd !important; color: #07162b !important; border-color: rgba(0, 112, 209, .2) !important; }
+.dl-row:hover { background: #e0efff !important; border-color: #0070d1 !important; }
+footer { color: #36526f !important; border-top-color: rgba(7, 54, 107, .12) !important; }
