@@ -99,7 +99,13 @@ jobs:
           printf '{\n "flavour": "linux",\n "version": "1.67.0",\n "files": [\n  "README.txt",\n  "SaveGarage",\n  "_internal",\n  "build.json"\n ]\n}\n' > work/dist-linux/SaveGarage/build.json
           (cd work/dist-linux && tar -czf "$GITHUB_WORKSPACE/$OUT/SaveGarage-1.67.0-linux-x64.tar.gz" SaveGarage)
 
-          cp sg-release/README-Josiah-Saves-SaveGarage.txt "$OUT/README-Josiah-Saves-SaveGarage.txt"
+          cat > "$OUT/README-Josiah-Saves-SaveGarage.txt" <<'TXT'
+          Save Garage 1.67.0 custom build for Josiah Saves
+          White and blue PS5 theme, matching profile pictures, local Josiah Saves sign-in.
+          Start Josiah Saves first, then sign in from Save Garage.
+          No premium plans, subscriptions, donations, Discord links or calls to the original servers.
+          Save Garage is by NotHGM and contributors, GPL-3.0. This build keeps that credit.
+          TXT
           (cd "$OUT" && sha256sum SaveGarage-1.67.0-* README-Josiah-Saves-SaveGarage.txt > SHA256SUMS.txt)
           NOTES="Custom Save Garage 1.67.0 for JOSIAHMODZ7. White and blue PS5 theme, matching profile pictures, sign-in through local Josiah Saves at http://127.0.0.1:47321 (login page fix included in Josiah Saves 1.2.0). Premium, VIP, donation and Discord features are removed. No calls to the original Save Garage, GarlicSaves, Velocity or Discord servers. GPL-3.0 credit kept for NotHGM and contributors."
           if gh release view "$NEW_TAG" -R "$REPO" >/dev/null 2>&1; then
