@@ -4,7 +4,8 @@
 
 Unicode true
 
-!define ROOT "${__FILEDIR__}\.."
+; NSIS runs from the script folder, so the project root is one level up.
+!define ROOT ".."
 !define APP_NAME "GarlicPS5"
 !define APP_VERSION "1.0.0"
 !define APP_PUBLISHER "GarlicPS5"
