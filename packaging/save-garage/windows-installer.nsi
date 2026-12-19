@@ -6,7 +6,7 @@ Unicode true
 
 !define ROOT "..\.."
 !define APP_NAME "Save Garage"
-!define APP_VERSION "1.66.0"
+!define APP_VERSION "1.67.0"
 !define APP_PUBLISHER "JOSIAHMODZ7"
 !define APP_REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\SaveGarageJosiah"
 !define APP_DIR "$LOCALAPPDATA\Programs\SaveGarage"
@@ -22,7 +22,7 @@ SetCompressor /SOLID lzma
 Icon "${ICON}"
 UninstallIcon "${ICON}"
 
-VIProductVersion "1.66.0.0"
+VIProductVersion "1.67.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "FileDescription" "Save Garage custom installer for JOSIAHMODZ7"
