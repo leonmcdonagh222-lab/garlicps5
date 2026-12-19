@@ -1,4 +1,5 @@
-"""Josiah Modz PS5 refresh. Run from the repo root: python packaging/ps5-refresh/patch.py
+"""Josiah Modz PS5 refresh for the Josiah Saves app and the website.
+Run from the repo root: python packaging/ps5-refresh/patch.py
 Every edit is checked. Safe to run again: done edits are skipped."""
 import re
 from pathlib import Path
@@ -18,17 +19,19 @@ def edit(rel, old, new, marker=None):
     CHANGED.append(rel)
 
 
-# ---- Josiah Saves: Save Garage sign-in fix (typed code was shadowed by an empty hidden field)
+# ---- Save Garage sign-in fix: the typed code was shadowed by an empty hidden field.
 edit("routes/device_auth.py",
-     '        form = await request.form\n        action = form.get("action", "")\n        code = form.get("code", code).strip()\n',
-     '        form = await request.form\n        action = form.get("action", "")\n        # Take the first code field that has a value (the form has two).\n        entered = [v.strip() for v in form.getlist("code") if v and v.strip()] if hasattr(form, "getlist") else []\n        code = (entered[0] if entered else form.get("code", code)).strip()\n',
-     marker="# Take the first code field that has a value")
+     '        code = form.get("code", code).strip()\n',
+     '        entered = [v.strip() for v in form.getlist("code") if v and v.strip()] if hasattr(form, "getlist") else []\n        code = (entered[0] if entered else form.get("code", code)).strip()\n',
+     marker='entered = [v.strip() for v in form.getlist("code")')
 edit("templates/device.html",
-     '        <form method="POST">\n            <input type="hidden" name="action" value="login">\n            <input type="hidden" name="code" value="{{ code }}">\n            <label>Code from Save Garage\n                <input type="text" name="code" value="{{ code }}" placeholder="ABCD-EFGH">\n            </label>',
-     '        <form method="POST">\n            <input type="hidden" name="action" value="login">\n            <label>Code from Save Garage\n                <input type="text" name="code" value="{{ code }}" placeholder="ABCD-EFGH" autocomplete="off" required>\n            </label>',
-     marker='placeholder="ABCD-EFGH" autocomplete="off" required')
+     '            <input type="hidden" name="code" value="{{ code }}">\n',
+     '', marker='name="code" value="{{ code }}" placeholder="ABCD-EFGH" autocomplete="off"')
+edit("templates/device.html",
+     'placeholder="ABCD-EFGH">',
+     'placeholder="ABCD-EFGH" autocomplete="off" required>', marker='autocomplete="off" required')
 
-# ---- Josiah Saves: remove Ko-fi / donor / premium parts
+# ---- Remove Ko-fi / donor / premium parts.
 p = ROOT / "app.py"
 t = p.read_text(encoding="utf-8")
 if "kofi_bp" in t:
@@ -36,39 +39,14 @@ if "kofi_bp" in t:
     p.write_text(t, encoding="utf-8")
     CHANGED.append("app.py")
 
-edit("routes/main.py",
-     '''@main_bp.route("/donate")
-async def donate():
-    supporters = []
-    anonymous_count = 0
-    db = await get_db()
-    try:
-        cursor = await db.execute(
-            "SELECT from_name, is_subscription_payment, tier_name "
-            "FROM kofi_supporters "
-            "WHERE LOWER(COALESCE(from_name, '')) != 'anonymous' "
-            "ORDER BY created_at DESC LIMIT 200"
-        )
-        supporters = group_supporters([dict(r) for r in await cursor.fetchall()])
-        cursor = await db.execute(
-            "SELECT COUNT(*) FROM kofi_supporters "
-            "WHERE LOWER(COALESCE(from_name, '')) = 'anonymous'"
-        )
-        anonymous_count = (await cursor.fetchone())[0]
-    finally:
-        await db.close()
-
-    return await render_template(
-        "donate.html",
-        supporters=supporters,
-        anonymous_count=anonymous_count,
-    )
-''',
-     '''@main_bp.route("/donate")
-async def donate():
-    # Premium and donation parts are removed from Josiah Saves.
-    return await render_template("donate.html", supporters=[], anonymous_count=0)
-''', marker="Premium and donation parts are removed from Josiah Saves.")
+mp = ROOT / "routes/main.py"
+t = mp.read_text(encoding="utf-8")
+if "Premium and donation" not in t:
+    t2 = re.sub(r'@main_bp\.route\("/donate"\)\nasync def donate\(\):.*?\n\n\n', '@main_bp.route("/donate")\nasync def donate():\n    # Premium and donation parts are removed from Josiah Saves.\n    return await render_template("donate.html", supporters=[], anonymous_count=0)\n\n\n', t, count=1, flags=re.S)
+    if t2 == t:
+        raise SystemExit("donate route anchor not found")
+    mp.write_text(t2, encoding="utf-8")
+    CHANGED.append("routes/main.py")
 
 (ROOT / "templates/donate.html").write_text('''{% extends "base.html" %}
 {% block title %}Josiah Saves is free{% endblock %}
@@ -95,86 +73,34 @@ if land.exists():
         land.write_text(t2, encoding="utf-8")
         CHANGED.append("templates/landing_aprilfools.html")
 
-# ---- Josiah Saves: no download of worker updates from the original GitHub
+# ---- No worker-update download from the original GitHub.
 edit("routes/api.py",
-     'def _cached_worker_elf(platform):\n    """Return path to a fresh copy of garlic-worker-{platform}.elf.',
-     'def _cached_worker_elf(platform):\n    """Custom build: worker updates do not contact the original server."""\n    raise OSError("Worker updates are turned off in Josiah Saves. Install the worker file yourself.")\n    """Return path to a fresh copy of garlic-worker-{platform}.elf.',
-     marker="Custom build: worker updates do not contact the original server.")
-
+     'def _cached_worker_elf(platform):\n',
+     'def _cached_worker_elf(platform):\n    raise OSError("Worker updates are turned off in Josiah Saves. Install the worker file yourself.")\n',
+     marker="Worker updates are turned off in Josiah Saves.")
 c = ROOT / "routes/contribute.py"
 t = c.read_text(encoding="utf-8")
 if 'https://git.earthonion.com/earthonion/garlic-worker/releases' in t:
     c.write_text(t.replace('https://git.earthonion.com/earthonion/garlic-worker/releases', '#'), encoding="utf-8")
     CHANGED.append("routes/contribute.py")
 
-def strip_fonts(rel):
+# ---- No Google Fonts request: use the system font.
+for rel in ("templates/base.html",):
     p = ROOT / rel
-    if not p.exists():
-        return
-    t = p.read_text(encoding="utf-8")
-    t2 = re.sub(r'\s*<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin>\s*<link href="https://fonts\.googleapis\.com/css2\?family=[^"]+" rel="stylesheet">', "", t)
-    if t2 != t:
-        p.write_text(t2, encoding="utf-8")
-        CHANGED.append(rel)
+    if p.exists():
+        t = p.read_text(encoding="utf-8")
+        t2 = re.sub(r'\s*<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin>\s*<link href="https://fonts\.googleapis\.com/css2\?family=[^"]+" rel="stylesheet">', "", t)
+        if t2 != t:
+            p.write_text(t2, encoding="utf-8")
+            CHANGED.append(rel)
 
-strip_fonts("templates/base.html")
-
-# ---- Save Garage: load the PS5 theme last
-edit("save-garage-src/ui/index.html",
-     '  <link rel="stylesheet" href="themes.css">\n',
-     '  <link rel="stylesheet" href="themes.css">\n  <link rel="stylesheet" href="ps5-theme.css">\n',
-     marker='href="ps5-theme.css"')
-edit("save-garage-src/ui/index.html",
-     '  <script defer src="app.js"></script>\n',
-     '  <script defer src="app.js"></script>\n  <script defer src="ps5-theme.js"></script>\n',
-     marker='src="ps5-theme.js"')
-edit("save-garage-src/ui/index.html",
-     '<meta name="color-scheme" content="dark">\n  <meta name="theme-color" content="#100f27">',
-     '<meta name="color-scheme" content="light">\n  <meta name="theme-color" content="#0070d1">',
-     marker='<meta name="color-scheme" content="light">')
-
-# ---- Save Garage engine: always local Josiah Saves; original relay, pool, Velocity and updater are off
-E = "save-garage-src/engine/app.py"
-edit(E, "if not _old_server or _old_server == 'https://garlicsaves.com':",
-     "if True:  # custom build: always use the local Josiah Saves server",
-     marker="custom build: always use the local Josiah Saves server")
-edit(E, "def _relay_keys():\n",
-     "def _relay_keys():\n    return None  # custom build: original relay is off\n",
-     marker="custom build: original relay is off")
-edit(E, "def _backup_service(use=None):\n",
-     "def _backup_service(use=None):\n    return None  # custom build: original backup is off\n",
-     marker="custom build: original backup is off")
-edit(E, "POOL_KEYS = _pool_keys_service()", "POOL_KEYS = None  # original pool off", marker="POOL_KEYS = None  # original pool off")
-edit(E, "POOL_CRYPT = _pool_keys_service()".replace("keys", "crypt"), "POOL_CRYPT = None  # original pool off", marker="POOL_CRYPT = None  # original pool off")
-edit(E, "VELOCITY_CRYPT = _velocity_crypt()", "VELOCITY_CRYPT = None  # original Velocity off", marker="VELOCITY_CRYPT = None  # original Velocity off")
-p = ROOT / E
-t = p.read_text(encoding="utf-8")
-if "VERSION = '1.66.0'" in t:
-    p.write_text(t.replace("VERSION = '1.66.0'", "VERSION = '1.67.0'", 1), encoding="utf-8")
-    CHANGED.append(E)
-
-edit("save-garage-src/engine/updater.py",
-     "def get(self, url, limit, timeout, accept='*/*', sink=None, progress=None, stop=None):\n",
-     "def get(self, url, limit, timeout, accept='*/*', sink=None, progress=None, stop=None):\n        raise UpdateError('network', 'Downloads from the original servers are turned off in this build.')\n",
-     marker="Downloads from the original servers are turned off in this build.")
-
-rw = ROOT / "save-garage-src/engine/relayworker.py"
-t = rw.read_text(encoding="utf-8")
-if "original service off" not in t:
-    t2 = re.sub(r"(def available\(self\):\n)(\s+)return bool\(", r"\1\2return False  # original service off\n\2return bool(", t)
-    if t2 != t:
-        rw.write_text(t2, encoding="utf-8")
-        CHANGED.append("save-garage-src/engine/relayworker.py")
-
-# icons and favicon come from the matching website profile pictures
-(ROOT / "save-garage-src/assets/icon.svg").write_text((ROOT / "docs/img/save-garage-pfp.svg").read_text(encoding="utf-8"), encoding="utf-8")
+# ---- Favicon from the matching profile picture.
 (ROOT / "static/favicon.svg").write_text((ROOT / "docs/img/josiah-saves-pfp.svg").read_text(encoding="utf-8"), encoding="utf-8")
 
-# ---- Josiah Saves white and blue theme polish
+# ---- White and blue theme polish for Josiah Saves.
 css = ROOT / "static/ps5.css"
 t = css.read_text(encoding="utf-8")
-mark = "/* Josiah Modz PS5 refresh */"
-if mark not in t:
+if "/* Josiah Modz PS5 refresh */" not in t:
     t += '''
 
 /* Josiah Modz PS5 refresh */
@@ -201,7 +127,7 @@ a[href*="ko-fi.com"], a[href*="discord.gg"], a[href*="discord.com"], a[href*="pa
     css.write_text(t, encoding="utf-8")
     CHANGED.append("static/ps5.css")
 
-# ---- Version 1.2.0 for Josiah Saves
+# ---- Version 1.2.0.
 for rel, old, new in [
     (".github/workflows/build-desktop.yml", 'APP_VERSION: "1.1.0"', 'APP_VERSION: "1.2.0"'),
     (".github/workflows/publish-release.yml", 'default: "1.1.0"', 'default: "1.2.0"'),
@@ -219,7 +145,7 @@ for rel, old, new in [
             path.write_text(s.replace(old, new, 1), encoding="utf-8")
             CHANGED.append(rel)
 
-# ---- Website: white and blue PS5 look, new versions, no paid/Discord talk
+# ---- Website: white and blue PS5 look, new versions, no paid/Discord talk.
 site = ROOT / "docs/index.html"
 s = site.read_text(encoding="utf-8")
 if "ps5-theme.css" not in s:
