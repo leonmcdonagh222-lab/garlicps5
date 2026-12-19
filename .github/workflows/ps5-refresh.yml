@@ -1,0 +1,183 @@
+name: PS5 refresh and build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  refresh:
+    name: Apply refresh, commit, build Save Garage, build and publish Josiah Saves
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Apply PS5 refresh patch
+        run: python packaging/ps5-refresh/patch.py
+
+      - name: Quick syntax and content checks
+        run: |
+          python -m py_compile app.py routes/device_auth.py routes/api.py routes/main.py \
+            save-garage-src/engine/app.py save-garage-src/engine/updater.py save-garage-src/engine/relayworker.py
+          grep -q 'ps5-theme.css' save-garage-src/ui/index.html
+          grep -q 'ps5-theme.css' docs/index.html
+          grep -q "VERSION = '1.67.0'" save-garage-src/engine/app.py
+          grep -q 'APP_VERSION: "1.2.0"' .github/workflows/build-desktop.yml
+          echo CHECKS_OK
+
+      - name: Commit refresh to main
+        run: |
+          set -euo pipefail
+          git config user.name "Josiah Modz"
+          git config user.email "noreply@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "PS5 refresh: fix Save Garage sign-in, white and blue UI, remove premium, Discord and original server calls"
+            git push origin HEAD:main
+          fi
+          git rev-parse HEAD
+
+      - name: Build portable Save Garage 1.67.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          OLD_TAG="save-garage-custom-1.66.0"
+          NEW_TAG="save-garage-custom-1.67.0"
+          OUT="dist-sg"
+          rm -rf "$OUT" work
+          mkdir -p "$OUT" work
+          swap() {
+            local root="$1"
+            rm -rf "$root/app/engine" "$root/app/ui"
+            cp -R save-garage-src/engine "$root/app/engine"
+            cp -R save-garage-src/ui "$root/app/ui"
+            find "$root/app" -name "__pycache__" -type d -prune -exec rm -rf {} +
+            python - "$root/app/build.json" <<'PY'
+          import json, sys
+          p = sys.argv[1]
+          d = json.load(open(p))
+          d["version"] = "1.67.0"
+          json.dump(d, open(p, "w"), indent=1)
+          PY
+          }
+          gh release download "$OLD_TAG" -R "$REPO" -p "SaveGarage-1.66.0-windows-x64.zip" -O work/win.zip
+          mkdir -p work/win && unzip -q work/win.zip -d work/win
+          swap work/win/SaveGarage
+          (cd work/win && zip -q -r -9 "../../$OUT/SaveGarage-1.67.0-windows-x64.zip" SaveGarage)
+
+          gh release download "$OLD_TAG" -R "$REPO" -p "SaveGarage-1.66.0-macos.zip" -O work/mac.zip
+          mkdir -p work/mac && unzip -q work/mac.zip -d work/mac
+          swap work/mac/SaveGarage
+          (cd work/mac && zip -q -r -9 "../../$OUT/SaveGarage-1.67.0-macos.zip" SaveGarage)
+
+          gh release download "$OLD_TAG" -R "$REPO" -p "SaveGarage-1.66.0-linux-x64.tar.gz" -O work/linux.tar.gz
+          mkdir -p work/linux && tar -xzf work/linux.tar.gz -C work/linux
+          swap work/linux/SaveGarage
+          (cd work/linux && tar -czf "../../$OUT/SaveGarage-1.67.0-linux-x64.tar.gz" SaveGarage)
+
+          cp sg-release/README-Josiah-Saves-SaveGarage.txt "$OUT/README-Josiah-Saves-SaveGarage.txt"
+          git diff --binary HEAD~1 HEAD > "$OUT/josiah-saves-save-garage-1.67.0.patch" || true
+          (cd "$OUT" && sha256sum SaveGarage-1.67.0-* README-Josiah-Saves-SaveGarage.txt josiah-saves-save-garage-1.67.0.patch > SHA256SUMS.txt)
+          NOTES="Custom Save Garage 1.67.0 for JOSIAHMODZ7. White and blue PS5 theme, matching profile pictures, sign-in through local Josiah Saves at http://127.0.0.1:47321 (login page fix included in Josiah Saves 1.2.0). Premium, VIP, donation and Discord features are removed. No calls to the original Save Garage, GarlicSaves, Velocity or Discord servers. GPL-3.0 credit kept for NotHGM and contributors."
+          if gh release view "$NEW_TAG" -R "$REPO" >/dev/null 2>&1; then
+            gh release upload "$NEW_TAG" "$OUT"/* --clobber -R "$REPO"
+          else
+            gh release create "$NEW_TAG" "$OUT"/* --target main --title "Save Garage custom 1.67.0 (Josiah Modz)" --notes "$NOTES" -R "$REPO"
+          fi
+          echo "PORTABLE_UPLOADED"
+
+      - name: Start installer builds
+        id: start
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          echo "start=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          gh workflow run package-save-garage-apps.yml --ref main -R "$REPO" \
+            -f version=1.67.0 -f tag=save-garage-custom-1.67.0
+          gh workflow run build-desktop.yml --ref main -R "$REPO"
+
+      - name: Wait for Save Garage installers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          START: ${{ steps.start.outputs.start }}
+        run: |
+          set -euo pipefail
+          id=""
+          for i in $(seq 1 90); do
+            line=$(gh run list --repo "$REPO" --workflow package-save-garage-apps.yml --limit 5 --json databaseId,status,conclusion,createdAt --arg s "$START" --jq '[.[] | select(.createdAt >= $s)][0] | "\(.databaseId) \(.status) \(.conclusion)"' || true)
+            set -- $line
+            if [ -n "${1:-}" ]; then
+              echo "SG run $1: $2 $3"
+              if [ "$2" = "completed" ]; then
+                [ "$3" = "success" ] || { echo "Save Garage installer build failed"; gh run view "$1" --repo "$REPO" --log-failed | tail -80; exit 1; }
+                id="$1"; break
+              fi
+            fi
+            sleep 20
+          done
+          [ -n "$id" ] || { echo "Timed out waiting for Save Garage installers"; exit 1; }
+          echo "SAVE_GARAGE_INSTALLERS_OK"
+
+      - name: Wait for Josiah Saves installers
+        id: js
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          START: ${{ steps.start.outputs.start }}
+        run: |
+          set -euo pipefail
+          run_id=""
+          for i in $(seq 1 120); do
+            line=$(gh run list --repo "$REPO" --workflow build-desktop.yml --limit 5 --json databaseId,status,conclusion,createdAt --arg s "$START" --jq '[.[] | select(.createdAt >= $s)][0] | "\(.databaseId) \(.status) \(.conclusion)"' || true)
+            set -- $line
+            if [ -n "${1:-}" ]; then
+              echo "JS run $1: $2 $3"
+              if [ "$2" = "completed" ]; then
+                [ "$3" = "success" ] || { echo "Josiah Saves installer build failed"; gh run view "$1" --repo "$REPO" --log-failed | tail -80; exit 1; }
+                run_id="$1"; break
+              fi
+            fi
+            sleep 20
+          done
+          [ -n "$run_id" ] || { echo "Timed out waiting for Josiah Saves build"; exit 1; }
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Josiah Saves 1.2.0 release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run publish-release.yml --ref main -R "$REPO" \
+            -f run_id=${{ steps.js.outputs.run_id }} -f version=1.2.0
+          echo "PUBLISH_STARTED"
+
+      - name: Wait for Josiah Saves release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 60); do
+            if gh release view v1.2.0 --repo "$REPO" --json assets --jq '.assets | length' >/tmp/n 2>/dev/null; then
+              n=$(cat /tmp/n)
+              echo "v1.2.0 assets: $n"
+              if [ "$n" -ge 8 ]; then echo "JOSIAH_RELEASE_OK"; exit 0; fi
+            fi
+            sleep 20
+          done
+          echo "Timed out waiting for Josiah Saves release"; exit 1
