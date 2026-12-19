@@ -1,0 +1,296 @@
+name: Package Save Garage apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Save Garage version"
+        required: true
+        default: "1.66.0"
+      tag:
+        description: "Release tag that holds the portable Save Garage files"
+        required: true
+        default: "save-garage-custom-1.66.0"
+
+permissions:
+  contents: write
+
+env:
+  SG_VERSION: ${{ github.event.inputs.version || '1.66.0' }}
+  SG_TAG: ${{ github.event.inputs.tag || 'save-garage-custom-1.66.0' }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make custom app icon
+        shell: pwsh
+        run: |
+          npm install --no-save --silent @resvg/resvg-js
+          node packaging/save-garage/render-icon.mjs docs/img/save-garage-pfp.svg build/icon.png 1024
+          python -m pip install --quiet pillow
+          python packaging/save-garage/make_ico.py build/icon.png packaging/save-garage/icon.ico
+          if (-not (Test-Path "packaging\save-garage\icon.ico")) { throw "App icon was not created" }
+
+      - name: Download portable Save Garage
+        shell: pwsh
+        run: |
+          $url = "https://github.com/$env:REPO/releases/download/$env:SG_TAG/SaveGarage-$env:SG_VERSION-windows-x64.zip"
+          Invoke-WebRequest -UseBasicParsing $url -OutFile sg.zip
+          Expand-Archive -Path sg.zip -DestinationPath stage -Force
+          if (-not (Test-Path "stage\SaveGarage\Start Save Garage.bat")) { throw "Portable Save Garage files missing" }
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $nsis = @(
+            "C:\Program Files (x86)\NSIS\makensis.exe",
+            "C:\Program Files\NSIS\makensis.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $nsis) { throw "makensis was not found" }
+          & $nsis "packaging\save-garage\windows-installer.nsi"
+          if (-not (Test-Path "release\SaveGarage-Setup-$env:SG_VERSION.exe")) {
+            throw "Windows installer was not created"
+          }
+
+      - name: Test Windows installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $setup = "release\SaveGarage-Setup-$env:SG_VERSION.exe"
+          Start-Process -FilePath $setup -ArgumentList "/S" -Wait
+          $installDir = Join-Path $env:LOCALAPPDATA "Programs\SaveGarage"
+          if (-not (Test-Path (Join-Path $installDir "Start Save Garage.bat"))) { throw "Installed app files missing" }
+          if (-not (Test-Path (Join-Path $installDir "icon.ico"))) { throw "Installed app icon missing" }
+          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "Save Garage.lnk"
+          if (-not (Test-Path $desktop)) { throw "Desktop shortcut missing" }
+          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Save Garage\Save Garage.lnk"
+          if (-not (Test-Path $startMenu)) { throw "Start Menu shortcut missing" }
+          $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SaveGarageJosiah"
+          if (-not (Test-Path $reg)) { throw "Uninstall entry missing" }
+          $version = (Get-ItemProperty $reg).DisplayVersion
+          if ($version -ne $env:SG_VERSION) { throw "Wrong installed version: $version" }
+          Start-Process -FilePath (Join-Path $installDir "uninstall.exe") -ArgumentList "/S" -Wait
+          for ($i = 0; $i -lt 40 -and (Test-Path $installDir); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path $installDir) { throw "Uninstall failed: install folder still present" }
+
+      - name: Add Windows installer to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$SG_TAG" "release/SaveGarage-Setup-${SG_VERSION}.exe" --clobber --repo "$REPO"
+
+  macos:
+    name: macOS app disk image
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make custom app icon
+        run: |
+          npm install --no-save --silent @resvg/resvg-js
+          node packaging/save-garage/render-icon.mjs docs/img/save-garage-pfp.svg build/icon.png 1024
+          test -f build/icon.png
+
+      - name: Download portable Save Garage
+        run: |
+          curl -fsSL "https://github.com/$REPO/releases/download/$SG_TAG/SaveGarage-$SG_VERSION-macos.zip" -o sg.zip
+          mkdir -p stage
+          unzip -q sg.zip -d stage
+          test -f "stage/SaveGarage/Start Save Garage.command"
+
+      - name: Build app and disk image
+        run: |
+          set -euo pipefail
+          APP="dist/Save Garage.app"
+          rm -rf dist dmg
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" release
+          cp -R "stage/SaveGarage" "$APP/Contents/Resources/SaveGarage"
+          chmod +x "$APP/Contents/Resources/SaveGarage/Start Save Garage.command"
+
+          ICONSET="dist/SaveGarage.iconset"
+          mkdir -p "$ICONSET"
+          for s in 16 32 128 256 512; do
+            sips -z "$s" "$s" build/icon.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+            d=$((s * 2))
+            sips -z "$d" "$d" build/icon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+          done
+          iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/icon.icns"
+
+          cat > "$APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>Save Garage</string>
+            <key>CFBundleDisplayName</key><string>Save Garage</string>
+            <key>CFBundleIdentifier</key><string>com.josiahmcdz7.savegarage</string>
+            <key>CFBundleVersion</key><string>${SG_VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${SG_VERSION}</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleExecutable</key><string>SaveGarage</string>
+            <key>CFBundleIconFile</key><string>icon.icns</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          PLIST
+
+          cat > "$APP/Contents/MacOS/SaveGarage" <<'SH'
+          #!/bin/bash
+          HERE="$(cd "$(dirname "$0")/../Resources/SaveGarage" && pwd)"
+          open -a Terminal "$HERE/Start Save Garage.command"
+          SH
+          chmod +x "$APP/Contents/MacOS/SaveGarage"
+
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+
+          mkdir -p dmg
+          cp -R "$APP" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Save Garage" -srcfolder dmg -ov -format UDZO \
+            "release/SaveGarage-${SG_VERSION}-macOS.dmg"
+          hdiutil verify "release/SaveGarage-${SG_VERSION}-macOS.dmg"
+
+      - name: Test macOS disk image
+        run: |
+          set -euo pipefail
+          dmg="release/SaveGarage-${SG_VERSION}-macOS.dmg"
+          mount="$RUNNER_TEMP/sg-dmg-mount"
+          rm -rf "$mount"
+          mkdir -p "$mount"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+          cleanup() { hdiutil detach "$mount" -quiet || true; }
+          trap cleanup EXIT
+          test -d "$mount/Save Garage.app" || { echo "Save Garage.app missing from disk image" >&2; exit 1; }
+          test -L "$mount/Applications" || { echo "Applications shortcut missing from disk image" >&2; exit 1; }
+          test -f "$mount/Save Garage.app/Contents/Resources/icon.icns" || { echo "App icon missing" >&2; exit 1; }
+          test -x "$mount/Save Garage.app/Contents/MacOS/SaveGarage" || { echo "App launcher missing" >&2; exit 1; }
+          test -f "$mount/Save Garage.app/Contents/Resources/SaveGarage/Start Save Garage.command" || { echo "Save Garage files missing" >&2; exit 1; }
+          codesign --verify --deep --strict "$mount/Save Garage.app"
+
+      - name: Add macOS disk image to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$SG_TAG" "release/SaveGarage-${SG_VERSION}-macOS.dmg" --clobber --repo "$REPO"
+
+  linux:
+    name: Linux AppImage and deb
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make custom app icon
+        run: |
+          npm install --no-save --silent @resvg/resvg-js
+          node packaging/save-garage/render-icon.mjs docs/img/save-garage-pfp.svg build/savegarage.png 512
+          test -f build/savegarage.png
+
+      - name: Download portable Save Garage
+        run: |
+          curl -fsSL "https://github.com/$REPO/releases/download/$SG_TAG/SaveGarage-$SG_VERSION-linux-x64.tar.gz" -o sg.tar.gz
+          mkdir -p stage
+          tar -C stage -xzf sg.tar.gz
+          test -x stage/SaveGarage/SaveGarage
+
+      - name: Build AppImage
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          APPDIR=build/SaveGarage.AppDir
+          rm -rf "$APPDIR"
+          mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/256x256/apps"
+          cp -R stage/SaveGarage "$APPDIR/usr/bin/SaveGarage"
+          install -m 644 packaging/save-garage/savegarage.desktop "$APPDIR/savegarage.desktop"
+          install -m 644 packaging/save-garage/savegarage.desktop "$APPDIR/usr/share/applications/savegarage.desktop"
+          install -m 644 build/savegarage.png "$APPDIR/savegarage.png"
+          install -m 644 build/savegarage.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/savegarage.png"
+          cat > "$APPDIR/AppRun" <<'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          exec "$HERE/usr/bin/SaveGarage/SaveGarage" --open "$@"
+          EOF
+          chmod 755 "$APPDIR/AppRun"
+
+          curl -fsSL --retry 2 -o build/appimagetool \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod 755 build/appimagetool
+          ARCH=x86_64 build/appimagetool --appimage-extract-and-run "$APPDIR" \
+            "release/SaveGarage-${SG_VERSION}-x86_64.AppImage"
+          chmod 755 "release/SaveGarage-${SG_VERSION}-x86_64.AppImage"
+
+      - name: Test AppImage
+        run: |
+          set -euo pipefail
+          "release/SaveGarage-${SG_VERSION}-x86_64.AppImage" --appimage-extract >/dev/null
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/usr/bin/SaveGarage/SaveGarage
+          test -f squashfs-root/savegarage.png
+          rm -rf squashfs-root
+
+      - name: Build deb package
+        run: |
+          set -euo pipefail
+          DEB=build/deb
+          rm -rf "$DEB"
+          mkdir -p "$DEB/DEBIAN" "$DEB/opt/savegarage" "$DEB/usr/bin" \
+            "$DEB/usr/share/applications" "$DEB/usr/share/icons/hicolor/256x256/apps"
+          cp -R stage/SaveGarage/. "$DEB/opt/savegarage/"
+          cat > "$DEB/usr/bin/savegarage" <<'EOF'
+          #!/bin/sh
+          exec /opt/savegarage/SaveGarage --open "$@"
+          EOF
+          chmod 755 "$DEB/usr/bin/savegarage"
+          install -m 644 packaging/save-garage/savegarage.desktop "$DEB/usr/share/applications/savegarage.desktop"
+          install -m 644 build/savegarage.png "$DEB/usr/share/icons/hicolor/256x256/apps/savegarage.png"
+          cat > "$DEB/DEBIAN/control" <<EOF
+          Package: savegarage-josiahmcdz7
+          Version: ${SG_VERSION}
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Maintainer: JOSIAHMODZ7
+          Installed-Size: $(du -sk "$DEB/opt" | cut -f1)
+          Description: Custom Save Garage for JOSIAHMODZ7
+           Save Garage by NotHGM and contributors (GPL-3.0), patched to link
+           with Josiah Saves at http://127.0.0.1:47321.
+          EOF
+          dpkg-deb --build --root-owner-group "$DEB" "release/SaveGarage_${SG_VERSION}_amd64.deb"
+          dpkg-deb --info "release/SaveGarage_${SG_VERSION}_amd64.deb"
+          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "opt/savegarage/SaveGarage"
+          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "savegarage.desktop"
+
+      - name: Add Linux apps to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$SG_TAG" \
+            "release/SaveGarage-${SG_VERSION}-x86_64.AppImage" \
+            "release/SaveGarage_${SG_VERSION}_amd64.deb" \
+            --clobber --repo "$REPO"
+
+  checksums:
+    name: Refresh checksums
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild SHA256SUMS.txt from release files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          rm -rf assets
+          mkdir assets
+          gh release download "$SG_TAG" --repo "$REPO" --dir assets
+          cd assets
+          rm -f SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$SG_TAG" SHA256SUMS.txt --clobber --repo "$REPO"
