@@ -107,7 +107,8 @@ jobs:
           if (-not $ok) { throw "Windows build did not start its local server" }
           $title = (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:47654/tools/api/title-search?q=PPSA21564" -TimeoutSec 10).Content
           if ($title -notmatch "ASTRO BOT") { throw "Title lookup failed" }
-          Stop-Process -Id $p.Id -Force
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Get-Process -Name "GarlicPS5" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 
       - name: Smoke test macOS server mode
         if: runner.os == 'macOS'
@@ -169,11 +170,13 @@ jobs:
           if (-not $ok) { throw "Installed Windows app did not start its local server" }
           $title = (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:47655/tools/api/title-search?q=PPSA21564" -TimeoutSec 10).Content
           if ($title -notmatch "ASTRO BOT") { throw "Installed app title lookup failed" }
-          Stop-Process -Id $p.Id -Force
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Get-Process -Name "GarlicPS5" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
 
           $uninst = Join-Path $installDir "uninstall.exe"
           Start-Process -FilePath $uninst -ArgumentList "/S" -Wait
-          for ($i = 0; $i -lt 40 -and (Test-Path $exe); $i++) { Start-Sleep -Milliseconds 500 }
+          for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep -Milliseconds 500 }
           if (Test-Path $exe) { throw "Uninstall failed: app exe is still present" }
           if (Test-Path $reg) { throw "Uninstall failed: registry entry is still present" }
           if (Test-Path $startMenu) { throw "Uninstall failed: Start Menu shortcut is still present" }
