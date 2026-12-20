@@ -2,11 +2,13 @@
 (function () {
   'use strict';
   var root = document.documentElement;
+  function lockTitle() { if (document.title !== 'JOSIAH SAVE EDITOR') document.title = 'JOSIAH SAVE EDITOR'; }
   function lockTheme() {
     if (root.getAttribute('data-theme') !== 'light') root.setAttribute('data-theme', 'light');
     if (root.hasAttribute('data-palette')) root.removeAttribute('data-palette');
   }
   lockTheme();
+  lockTitle();
   try { localStorage.setItem('save-garage-theme', 'light'); } catch (e) {}
   new MutationObserver(lockTheme).observe(root, {attributes: true, attributeFilter: ['data-theme', 'data-palette']});
 
@@ -89,7 +91,7 @@
     var n;
     while ((n = w.nextNode())) {
       var t = n.nodeValue, o = t;
-      if (!t || !/Discord|Priority key|savegarage\.dev|official releases/i.test(t)) continue;
+      if (!t || !/Discord|Priority key|savegarage\.dev|official releases|Save Garage/i.test(t)) continue;
       t = t.replace(/Have a Priority key\?[^]*?all it takes\.?/gi, '');
       t = t.replace(/send them to us on Discord or GitHub/gi, 'send them to the developer');
       t = t.replace(/on Discord or GitHub/gi, 'to the developer');
@@ -97,6 +99,7 @@
       t = t.replace(/on the Save Garage Discord/gi, 'in this build');
       t = t.replace(/join (the )?save garage discord/gi, 'community');
       if (/savegarage\.dev/i.test(t)) t = t.replace(/savegarage\.dev/gi, 'this custom build');
+      if (n.parentNode && !(n.parentNode.closest && n.parentNode.closest('.legal'))) t = t.replace(/\bSave Garage\b/g, 'JOSIAH SAVE EDITOR');
       if (t !== o) n.nodeValue = t;
     }
   }
@@ -122,9 +125,9 @@
       var brandImg = document.querySelector('.brand img');
       if (brandImg && !/\/pfp\.svg(\?|$)/.test(brandImg.getAttribute('src') || '')) brandImg.setAttribute('src', 'art/pfp.svg');
       var sub = document.querySelector('.brand-sub');
-      if (sub) sub.textContent = 'Josiah Modz custom build';
+      if (sub) sub.textContent = 'JOSIAH SAVE EDITOR';
       var legal = document.querySelector('.legal');
-      if (legal && /NotHGM/.test(legal.textContent || '')) legal.innerHTML = 'Save Garage is by NotHGM and contributors, GPL-3.0. Josiah Modz custom build.';
+      if (legal && /NotHGM/.test(legal.textContent || '')) legal.innerHTML = 'Save Garage is by NotHGM and contributors, GPL-3.0. JOSIAH SAVE EDITOR custom build.';
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean);
