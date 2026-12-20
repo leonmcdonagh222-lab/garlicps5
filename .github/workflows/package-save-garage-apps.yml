@@ -6,18 +6,18 @@ on:
       version:
         description: "Save Garage version"
         required: true
-        default: "1.66.0"
+        default: "1.68.0"
       tag:
         description: "Release tag that holds the portable Save Garage files"
         required: true
-        default: "save-garage-custom-1.66.0"
+        default: "save-garage-custom-1.68.0"
 
 permissions:
   contents: write
 
 env:
-  SG_VERSION: ${{ github.event.inputs.version || '1.66.0' }}
-  SG_TAG: ${{ github.event.inputs.tag || 'save-garage-custom-1.66.0' }}
+  SG_VERSION: ${{ github.event.inputs.version || '1.68.0' }}
+  SG_TAG: ${{ github.event.inputs.tag || 'save-garage-custom-1.68.0' }}
   REPO: ${{ github.repository }}
 
 jobs:
@@ -68,9 +68,9 @@ jobs:
           $installDir = Join-Path $env:LOCALAPPDATA "Programs\SaveGarage"
           if (-not (Test-Path (Join-Path $installDir "Start Save Garage.bat"))) { throw "Installed app files missing" }
           if (-not (Test-Path (Join-Path $installDir "icon.ico"))) { throw "Installed app icon missing" }
-          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "Save Garage.lnk"
+          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "JOSIAH SAVE EDITOR.lnk"
           if (-not (Test-Path $desktop)) { throw "Desktop shortcut missing" }
-          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Save Garage\Save Garage.lnk"
+          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\JOSIAH SAVE EDITOR\JOSIAH SAVE EDITOR.lnk"
           if (-not (Test-Path $startMenu)) { throw "Start Menu shortcut missing" }
           $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SaveGarageJosiah"
           if (-not (Test-Path $reg)) { throw "Uninstall entry missing" }
@@ -108,7 +108,7 @@ jobs:
       - name: Build app and disk image
         run: |
           set -euo pipefail
-          APP="dist/Save Garage.app"
+          APP="dist/JOSIAH SAVE EDITOR.app"
           rm -rf dist dmg
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" release
           cp -R "stage/SaveGarage" "$APP/Contents/Resources/SaveGarage"
@@ -128,8 +128,8 @@ jobs:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
-            <key>CFBundleName</key><string>Save Garage</string>
-            <key>CFBundleDisplayName</key><string>Save Garage</string>
+            <key>CFBundleName</key><string>JOSIAH SAVE EDITOR</string>
+            <key>CFBundleDisplayName</key><string>JOSIAH SAVE EDITOR</string>
             <key>CFBundleIdentifier</key><string>com.josiahmcdz7.savegarage</string>
             <key>CFBundleVersion</key><string>${SG_VERSION}</string>
             <key>CFBundleShortVersionString</key><string>${SG_VERSION}</string>
@@ -155,7 +155,7 @@ jobs:
           mkdir -p dmg
           cp -R "$APP" dmg/
           ln -s /Applications dmg/Applications
-          hdiutil create -volname "Save Garage" -srcfolder dmg -ov -format UDZO \
+          hdiutil create -volname "JOSIAH SAVE EDITOR" -srcfolder dmg -ov -format UDZO \
             "release/SaveGarage-${SG_VERSION}-macOS.dmg"
           hdiutil verify "release/SaveGarage-${SG_VERSION}-macOS.dmg"
 
@@ -169,12 +169,12 @@ jobs:
           hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
           cleanup() { hdiutil detach "$mount" -quiet || true; }
           trap cleanup EXIT
-          test -d "$mount/Save Garage.app" || { echo "Save Garage.app missing from disk image" >&2; exit 1; }
+          test -d "$mount/JOSIAH SAVE EDITOR.app" || { echo "JOSIAH SAVE EDITOR.app missing from disk image" >&2; exit 1; }
           test -L "$mount/Applications" || { echo "Applications shortcut missing from disk image" >&2; exit 1; }
-          test -f "$mount/Save Garage.app/Contents/Resources/icon.icns" || { echo "App icon missing" >&2; exit 1; }
-          test -x "$mount/Save Garage.app/Contents/MacOS/SaveGarage" || { echo "App launcher missing" >&2; exit 1; }
-          test -f "$mount/Save Garage.app/Contents/Resources/SaveGarage/Start Save Garage.command" || { echo "Save Garage files missing" >&2; exit 1; }
-          codesign --verify --deep --strict "$mount/Save Garage.app"
+          test -f "$mount/JOSIAH SAVE EDITOR.app/Contents/Resources/icon.icns" || { echo "App icon missing" >&2; exit 1; }
+          test -x "$mount/JOSIAH SAVE EDITOR.app/Contents/MacOS/SaveGarage" || { echo "App launcher missing" >&2; exit 1; }
+          test -f "$mount/JOSIAH SAVE EDITOR.app/Contents/Resources/SaveGarage/Start Save Garage.command" || { echo "Save Garage files missing" >&2; exit 1; }
+          codesign --verify --deep --strict "$mount/JOSIAH SAVE EDITOR.app"
 
       - name: Add macOS disk image to release
         env:
@@ -258,15 +258,14 @@ jobs:
           Architecture: amd64
           Maintainer: JOSIAHMODZ7
           Installed-Size: $(du -sk "$DEB/opt" | cut -f1)
-          Description: Custom Save Garage for JOSIAHMODZ7
-           Save Garage by NotHGM and contributors (GPL-3.0), patched to link
+          Description: JOSIAH SAVE EDITOR - custom Save Garage for JOSIAHMODZ7
+           Save Garage by NotHGM and contributors (GPL-3.0), renamed JOSIAH SAVE EDITOR, opens as a desktop app window, patched to link
            with Josiah Saves at http://127.0.0.1:47321.
           EOF
           dpkg-deb --build --root-owner-group "$DEB" "release/SaveGarage_${SG_VERSION}_amd64.deb"
           dpkg-deb --info "release/SaveGarage_${SG_VERSION}_amd64.deb"
-          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" > build/deb-contents.txt
-          grep -q "opt/savegarage/SaveGarage" build/deb-contents.txt
-          grep -q "savegarage.desktop" build/deb-contents.txt
+          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "opt/savegarage/SaveGarage"
+          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "savegarage.desktop"
 
       - name: Add Linux apps to release
         env:
