@@ -97,7 +97,7 @@ async def createsave():
         account_id = profile["account_id"]
         platform = "ps5" if form.get("platform") == "ps5" else "ps4"
         if platform == "ps5" and not await ps5_workers_online():
-            await flash("PS5 saves not currently supported!", "error")
+            await flash("This console step needs a PS5 worker. Local save tools work without one.", "error")
             return await render_template("createsave.html", profiles=profiles)
         job = await create_job(
             user_id,

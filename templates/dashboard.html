@@ -5,20 +5,15 @@
     <div>
         <div class="eyebrow">PS5 WORKSPACE</div>
         <h1>Welcome, {{ username }}</h1>
-        <p>Manage your PS5 accounts, save jobs, and console worker from one place.</p>
+        <p>Manage your PS5 accounts, save jobs, and local save tools from one place.</p>
     </div>
-    {% if ps5_workers > 0 %}
-    <span class="dash-pill online"><span class="dot"></span> {{ ps5_workers }} PS5 worker{{ '' if ps5_workers == 1 else 's' }} online</span>
-    {% else %}
-    <span class="dash-pill offline"><span class="dot"></span> No PS5 worker online</span>
-    {% endif %}
 </div>
 
 <div class="stat-grid">
     <div class="stat-card">
-        <div class="stat-label">PS5 workers online</div>
-        <strong>{{ ps5_workers }}</strong>
-        <small>{% if ps5_workers > 0 %}Ready for decrypt, encrypt, and sign jobs.{% else %}Connect a console to use save operations.{% endif %}</small>
+        <div class="stat-label">Local tools</div>
+        <strong>Ready</strong>
+        <small>Works without a console or worker.</small>
     </div>
     <div class="stat-card">
         <div class="stat-label">Account profiles</div>
@@ -31,16 +26,6 @@
         <small>Your latest save processing activity.</small>
     </div>
 </div>
-
-{% if ps5_workers == 0 %}
-<div class="setup-callout">
-    <div>
-        <h3>Connect your PS5 to unlock save operations</h3>
-        <p>Create a worker key, put it in <code>/data/garlic/config.ini</code> on your console, and load <code>garlic-worker-ps5.elf</code> through elfldr. The worker then appears here automatically.</p>
-    </div>
-    <a class="btn" href="{{ url_for('contribute.contribute') }}">Set up PS5 worker</a>
-</div>
-{% endif %}
 
 <div class="quick-grid" aria-label="Quick actions">
     {% if ps5_workers > 0 %}

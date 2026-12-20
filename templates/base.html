@@ -72,13 +72,6 @@
                 <a href="{{ url_for('admin_web.dashboard') }}">Admin</a>
                 {% endif %}
             </div>
-            <div class="nav-workers">
-                {% if ps5_workers > 0 %}
-                <span style="color: var(--green);">&#9679;</span> PS5 workers online: {{ ps5_workers }}
-                {% else %}
-                <span style="color: var(--amber);">&#9679;</span> No PS5 worker online
-                {% endif %}
-            </div>
             <form method="POST" action="{{ url_for('auth.logout') }}" class="nav-logout">
                 <button type="submit">Log out ({{ session.get('username', '') }})</button>
             </form>

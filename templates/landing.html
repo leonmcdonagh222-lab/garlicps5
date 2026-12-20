@@ -326,7 +326,7 @@ a.js-feature:hover { border-color: rgba(0, 112, 209, 0.35); transform: translate
             </div>
         </div>
 
-        <aside class="js-hero-visual" aria-label="PS5 worker status">
+        <aside class="js-hero-visual" aria-label="Local tools status">
             <div class="js-console-stage" aria-hidden="true">
                 <div class="js-console">
                     <div class="fin left"></div>
@@ -336,12 +336,8 @@ a.js-feature:hover { border-color: rgba(0, 112, 209, 0.35); transform: translate
             </div>
             <div class="js-status-card">
                 <div class="js-status-top">
-                    <span class="label">PS5 WORKER STATUS</span>
-                    {% if ps5_workers > 0 %}
-                    <span class="js-state online"><span class="dot"></span> {{ ps5_workers }} online</span>
-                    {% else %}
-                    <span class="js-state offline"><span class="dot"></span> offline</span>
-                    {% endif %}
+                    <span class="label">LOCAL TOOLS</span>
+                    <span class="js-state online"><span class="dot"></span> ready</span>
                 </div>
                 <div class="js-device">
                     <div class="js-device-icon" aria-hidden="true">
@@ -349,19 +345,13 @@ a.js-feature:hover { border-color: rgba(0, 112, 209, 0.35); transform: translate
                     </div>
                     <div>
                         <strong>PlayStation 5 console</strong>
-                        <span>{% if ps5_workers > 0 %}Ready to receive save jobs.{% else %}Not connected yet. Add a worker to begin.{% endif %}</span>
+                        <span>Ready. Local tools run on this computer, no worker needed.</span>
                     </div>
                 </div>
                 <div class="js-stats">
-                    <div class="js-stat"><strong>{{ ps5_workers }}</strong><span>PS5 workers online</span></div>
+                    
                     <div class="js-stat"><strong>{{ total_jobs }}</strong><span>jobs processed here</span></div>
                 </div>
-                {% if ps5_workers > 0 %}
-                <p class="js-status-note">Your save files are processed by a volunteer or local PS5 worker. Keep a backup of every original save. <a href="{{ url_for('main.disclaimer') }}">Read the disclaimer</a>.</p>
-                {% else %}
-                <p class="js-status-note">Save decryption and signing run on a jailbroken PS5. Create an account, generate a worker key, then run the open-source worker on your console. <a href="{{ url_for('auth.register') }}">Start here</a>.</p>
-                <div class="js-status-cmd"><b>$</b> cat garlic-worker-ps5.elf | nc -w 2 &lt;PS5_IP&gt; 9021</div>
-                {% endif %}
             </div>
         </aside>
     </section>
@@ -377,19 +367,19 @@ a.js-feature:hover { border-color: rgba(0, 112, 209, 0.35); transform: translate
                 <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
                 <h3>Decrypt</h3>
                 <p>Unpack an encrypted PS5 save into editable files. Add optional game-specific second-layer decryption where supported.</p>
-                <span class="tag">Needs PS5 worker</span>
+                <span class="tag">PS5 save file</span>
             </div>
             <div class="js-feature">
                 <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></div>
                 <h3>Encrypt &amp; resign</h3>
                 <p>Upload edited files, repackage them into a PS5 save, and re-sign the result for your PSN account profile.</p>
-                <span class="tag">Needs PS5 worker</span>
+                <span class="tag">PS5 save file</span>
             </div>
             <div class="js-feature">
                 <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
                 <h3>Create a new save</h3>
                 <p>Build an encrypted PS5 save from raw files and <code>sce_sys</code> metadata, then install it on your console.</p>
-                <span class="tag">Needs PS5 worker</span>
+                <span class="tag">PS5 save file</span>
             </div>
             <a class="js-feature" href="{{ url_for('savedb.browse') }}">
                 <div class="js-feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></svg></div>
@@ -437,7 +427,7 @@ a.js-feature:hover { border-color: rgba(0, 112, 209, 0.35); transform: translate
         <div class="js-callout">
             <div>
                 <h3>Bring your own worker</h3>
-                <p>This fork does not include a hosted worker pool. Decrypt, encrypt, and resign need a jailbroken PS5 with a compatible firmware and the open-source <a href="https://github.com/earthonion/garlic-worker" target="_blank" rel="noopener">garlic-worker</a>. Everything marked "works without a console" runs in your browser.</p>
+                <p>Local tools and save editors run on your computer with no worker and no account. The console-only steps (decrypt, encrypt, resign and create a PS5 save) need a PS5 worker on a jailbroken console with compatible firmware and the open-source <a href="https://github.com/earthonion/garlic-worker" target="_blank" rel="noopener">garlic-worker</a>.</p>
             </div>
             <a class="js-btn js-btn-ghost" href="{{ url_for('main.about') }}">Read the details</a>
         </div>

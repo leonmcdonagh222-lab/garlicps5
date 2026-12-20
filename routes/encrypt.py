@@ -367,7 +367,7 @@ async def encrypt():
         if not zero_sfo:
             patch_sfo_account_id(sfo_path, account_id, platform)
         if platform == "ps5" and not await ps5_workers_online():
-            await flash("PS5 saves not currently supported!", "error")
+            await flash("This console step needs a PS5 worker. Local save tools work without one.", "error")
             return await render_template("encrypt.html", profiles=profiles)
         # Extract TITLE_ID and look up game title
         title_id = ""
