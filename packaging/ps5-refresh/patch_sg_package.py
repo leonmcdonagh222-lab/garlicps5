@@ -1,4 +1,4 @@
-"""Apply the Save Garage custom changes to an unpacked portable Save Garage folder.
+"""Apply the JOSIAH SAVE EDITOR custom changes to an unpacked portable Save Garage folder.
 Usage: python packaging/ps5-refresh/patch_sg_package.py <path-to-SaveGarage-folder> <repo-root>
 The remote repo has no Save Garage source tree, so the changes are applied to the downloaded package.
 Nothing in the result contacts the original Save Garage, GarlicSaves, Discord, Velocity or GitHub servers."""
@@ -12,6 +12,7 @@ root = Path(sys.argv[1])
 repo = Path(sys.argv[2]).resolve()
 eng = root / "app/engine"
 ui = root / "app/ui"
+VERSION = "1.68.0"
 
 
 def edit(path, old, new, marker):
@@ -43,17 +44,25 @@ edit(e, "ASSET_GRANTS = assetgrant.Grants(version=VERSION)",
 edit(e, "def line_on():\n    forced = saveline.env_setting()",
      "def line_on():\n    return False  # custom build: original waiting line off\n    forced = saveline.env_setting()",
      "custom build: original waiting line off")
+edit(e, "    import webbrowser\n    owner = privports.sudo_owner() if MAC else None\n",
+     "    try:\n        import desklaunch                      # custom build: open in a desktop app window, not a browser tab\n"
+     "        if desklaunch.open_window(url):\n            return True\n    except Exception:\n        pass\n"
+     "    import webbrowser\n    owner = privports.sudo_owner() if MAC else None\n",
+     "import desklaunch                      # custom build: open in a desktop app window")
 t = e.read_text(encoding="utf-8")
-if "VERSION = '1.67.1'" not in t and "VERSION = '1.66.0'" in t:
-    e.write_text(t.replace("VERSION = '1.66.0'", "VERSION = '1.67.1'", 1), encoding="utf-8")
+if "VERSION = '%s'" % VERSION not in t:
+    t2 = re.sub(r"^VERSION = '[^']+'", "VERSION = '%s'" % VERSION, t, count=1, flags=re.M)
+    if t2 == t:
+        raise SystemExit("version line not found in app.py")
+    e.write_text(t2, encoding="utf-8")
 
-# ---- engine/updater.py: no update check or download from GitHub.
+shutil.copy(repo / "save-garage-src/engine/desklaunch.py", eng / "desklaunch.py")
+
 edit(eng / "updater.py",
      "def get(self, url, limit, timeout, accept='*/*', sink=None, progress=None, stop=None):\n",
      "def get(self, url, limit, timeout, accept='*/*', sink=None, progress=None, stop=None):\n        raise UpdateError('network', 'Downloads from the original servers are turned off in this build.')\n",
      "Downloads from the original servers are turned off in this build.")
 
-# ---- engine/relayworker.py: relay and pool services never available.
 rw = eng / "relayworker.py"
 t = rw.read_text(encoding="utf-8")
 if "original service off" not in t:
@@ -61,7 +70,6 @@ if "original service off" not in t:
     if t2 != t:
         rw.write_text(t2, encoding="utf-8")
 
-# ---- engine/models3d.py: 3D model host on savegarage.dev is off; no Discord in the page policy.
 m = eng / "models3d.py"
 edit(m, "DEFAULT_ASSETS = 'https://savegarage.dev/assets3d/'",
      "DEFAULT_ASSETS = ''  # custom build: models from the original site are off",
@@ -76,13 +84,11 @@ edit(m, "'source': 'Save Garage 3D models, exported from the game files, hosted 
      "'source': '3D models are off in this custom build'",
      "3D models are off in this custom build")
 
-# ---- engine/pagecheck.py: fallback page links go nowhere.
 pc = eng / "pagecheck.py"
 edit(pc, "SITE = ('https://savegarage.dev', 'savegarage.dev')\nRELEASES = ('https://github.com/NotHGM/save-garage/releases', 'github.com/NotHGM/save-garage/releases')",
      "SITE = ('#', 'Josiah Modz custom build')\nRELEASES = ('#', 'this release')",
      "Josiah Modz custom build')\nRELEASES")
 
-# ---- engine/garlic.py: default server is the local Josiah Saves app; project link is ours.
 g = eng / "garlic.py"
 t = g.read_text(encoding="utf-8")
 t2 = t.replace("DEFAULT_SERVER = 'https://garlicsaves.com'", "DEFAULT_SERVER = 'http://127.0.0.1:47321'")
@@ -90,8 +96,15 @@ t2 = t2.replace("PROJECT_URL = 'https://github.com/NotHGM/save-garage'", "PROJEC
 if t2 != t:
     g.write_text(t2, encoding="utf-8")
 
-# ---- UI: white and blue PS5 theme, no Discord invite check, matching profile picture.
+edit(e, "def update_state():\n    \"\"\"state.update for the page (docs/API.md): the updater's status, plus whether Restart now can be used.\"\"\"\n    u = UPDATER.public()\n",
+     "def update_state():\n    # updates are off in this custom build.\n    return {'auto': False, 'mode': 'off', 'why': 'custom', 'flavour': None, 'status': 'idle', 'current': VERSION, 'latest': None, 'error': None, 'progress': None, 'total': None, 'checked': 0, 'installed': None, 'notes': '', 'phase': None, 'skip': None, 'chosen': None, 'action': None, 'canRestart': False, 'restarting': False}\n    u = UPDATER.public()\n",
+     "updates are off in this custom build.")
+
 idx = ui / "index.html"
+edit(idx, "<title>Save Garage</title>", "<title>JOSIAH SAVE EDITOR</title>", "<title>JOSIAH SAVE EDITOR</title>")
+edit(idx, 'alt="Save Garage" width="182"', 'alt="JOSIAH SAVE EDITOR" width="182"', 'alt="JOSIAH SAVE EDITOR" width="182"')
+edit(idx, '<span class="brand-sub">Story saves for GTA VI on PS5</span>',
+     '<span class="brand-sub">JOSIAH SAVE EDITOR</span>', '<span class="brand-sub">JOSIAH SAVE EDITOR</span>')
 edit(idx, '  <link rel="stylesheet" href="themes.css">\n',
      '  <link rel="stylesheet" href="themes.css">\n  <link rel="stylesheet" href="ps5-theme.css">\n',
      'href="ps5-theme.css"')
@@ -109,14 +122,28 @@ shutil.copy(repo / "save-garage-src/ui/ps5-theme.js", ui / "ps5-theme.js")
 (ui / "art/pfp.svg").write_text((repo / "docs/img/save-garage-pfp.svg").read_text(encoding="utf-8"), encoding="utf-8")
 (ui / "art/icon.svg").write_text((repo / "docs/img/save-garage-pfp.svg").read_text(encoding="utf-8"), encoding="utf-8")
 
-# ---- engine/app.py: update state is off; no notes link to GitHub.
-edit(e, "def update_state():\n    \"\"\"state.update for the page (docs/API.md): the updater's status, plus whether Restart now can be used.\"\"\"\n    u = UPDATER.public()\n",
-     "def update_state():\n    # updates are off in this custom build.\n    return {'auto': False, 'mode': 'off', 'why': 'custom', 'flavour': None, 'status': 'idle', 'current': VERSION, 'latest': None, 'error': None, 'progress': None, 'total': None, 'checked': 0, 'installed': None, 'notes': '', 'phase': None, 'skip': None, 'chosen': None, 'action': None, 'canRestart': False, 'restarting': False}\n    u = UPDATER.public()\n",
-     "updates are off in this custom build.")
+bat = root / "Start Save Garage.bat"
+if bat.exists():
+    bat.write_text(
+        "@echo off\r\n"
+        "title JOSIAH SAVE EDITOR\r\n"
+        "set SAVEGARAGE_DESKTOP=1\r\n"
+        'if not exist "%~dp0app\\engine\\main.py" if exist "%~dp0.update\\backup\\app\\engine\\main.py" move "%~dp0.update\\backup\\app\\engine" "%~dp0app\\engine" >nul\r\n'
+        'if exist "%~dp0app\\python\\pythonw.exe" (\r\n'
+        '  start "" "%~dp0app\\python\\pythonw.exe" "%~dp0app\\engine\\main.py" --open %*\r\n'
+        ") else (\r\n"
+        '  "%~dp0app\\python\\python.exe" "%~dp0app\\engine\\main.py" --open %*\r\n'
+        "  pause\r\n"
+        ")\r\n",
+        encoding="utf-8",
+    )
+cmd_file = root / "Start Save Garage.command"
+if cmd_file.exists():
+    t = cmd_file.read_text(encoding="utf-8")
+    cmd_file.write_text(t.replace("Save Garage", "JOSIAH SAVE EDITOR"), encoding="utf-8")
 
-# ---- build.json version
 bj = root / "app/build.json"
 d = json.loads(bj.read_text(encoding="utf-8"))
-d["version"] = "1.67.1"
+d["version"] = VERSION
 bj.write_text(json.dumps(d, indent=1), encoding="utf-8")
 print("PATCHED_SG_PACKAGE")
