@@ -28,7 +28,7 @@
 </div>
 
 <div class="quick-grid" aria-label="Quick actions">
-    {% if ps5_workers > 0 %}
+    
     <a class="quick-card" href="{{ url_for('decrypt.decrypt') }}">
         <strong>Decrypt a save</strong>
         <span>Upload an encrypted PS5 save and get editable files.</span>
@@ -41,20 +41,7 @@
         <strong>Create a save</strong>
         <span>Build a new PS5 save from raw files.</span>
     </a>
-    {% else %}
-    <div class="quick-card is-locked">
-        <strong>Decrypt a save</strong>
-        <span>Locked until a PS5 worker is online.</span>
-    </div>
-    <div class="quick-card is-locked">
-        <strong>Encrypt &amp; resign</strong>
-        <span>Locked until a PS5 worker is online.</span>
-    </div>
-    <div class="quick-card is-locked">
-        <strong>Create a save</strong>
-        <span>Locked until a PS5 worker is online.</span>
-    </div>
-    {% endif %}
+    
     <a class="quick-card" href="{{ url_for('tools.sfo_viewer') }}">
         <strong>Inspect a param.sfo</strong>
         <span>Read PS5 save metadata in your browser.</span>
@@ -64,7 +51,7 @@
 <div class="dash-cols">
     <section class="panel" style="overflow: visible; position: relative; z-index: 10;">
         <h2>PS5 Account Profiles</h2>
-        <p style="font-size:0.82rem; margin-bottom:0.9rem;">Add the PSN Account ID that owns the save. The worker signs output for this account.</p>
+        <p style="font-size:0.82rem; margin-bottom:0.9rem;">Add the PSN Account ID that owns the save.</p>
         <form method="POST" action="{{ url_for('main.create_profile') }}" class="inline-form" style="margin-bottom:1rem;">
             <input type="text" name="name" placeholder="Profile name" required maxlength="20" style="flex:1; min-width:130px;">
             <input type="text" name="account_id" placeholder="Account ID (16 hex chars)" required pattern="[0-9a-fA-F]{16}" maxlength="16" style="flex:1; min-width:190px;">

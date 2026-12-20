@@ -41,14 +41,12 @@
                 <a href="{{ url_for('main.dashboard') }}" class="{% if p == url_for('main.dashboard') %}active{% endif %}">Dashboard</a>
 
                 <div class="nav-label">PS5 operations</div>
-                {% if ps5_workers > 0 %}
+                
                 <a href="{{ url_for('decrypt.decrypt') }}" class="{% if p == url_for('decrypt.decrypt') %}active{% endif %}">Decrypt</a>
                 <a href="{{ url_for('encrypt.encrypt') }}" class="{% if p == url_for('encrypt.encrypt') %}active{% endif %}">Encrypt</a>
                 <a href="{{ url_for('resign.resign') }}" class="{% if p == url_for('resign.resign') %}active{% endif %}">Resign</a>
                 <a href="{{ url_for('createsave.createsave') }}" class="{% if p == url_for('createsave.createsave') %}active{% endif %}">Create Save</a>
-                {% else %}
-                <span class="nav-muted">Connect a PS5 worker to unlock</span>
-                {% endif %}
+                
                 <a href="{{ url_for('contribute.contribute') }}" class="{% if p == url_for('contribute.contribute') %}active{% endif %}">PS5 Worker</a>
 
                 <div class="nav-label">Library</div>
