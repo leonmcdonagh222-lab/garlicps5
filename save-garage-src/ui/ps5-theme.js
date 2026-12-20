@@ -81,7 +81,7 @@
     });
   }
   var BAD_SEL = [
-    '#discord-pill', '#support-pill', '#vip-pill', '#update-pill', '#update', '#discord',
+    '#discord-pill', '#support-pill', '#vip-pill', '#update-pill', '#update', '#discord', '.gs-live', '.nav-workers',
     '[data-sg-discord]', '.vip-link', '.support-link', '[data-act="vip"]', '[data-act="support"]',
     '[data-act="update-open"]', '[data-act="update-check"]', '[data-act="update-auto"]',
     '[data-view="discord"]', '[data-view="support"]', '.guide-link', '.st3-guide'
@@ -91,7 +91,7 @@
     var n;
     while ((n = w.nextNode())) {
       var t = n.nodeValue, o = t;
-      if (!t || !/Discord|Priority key|savegarage\.dev|official releases|Save Garage/i.test(t)) continue;
+      if (!t || !/Discord|Priority key|savegarage\.dev|official releases|Save Garage|workers? online|Josiah Saves right now/i.test(t)) continue;
       t = t.replace(/Have a Priority key\?[^]*?all it takes\.?/gi, '');
       t = t.replace(/send them to us on Discord or GitHub/gi, 'send them to the developer');
       t = t.replace(/on Discord or GitHub/gi, 'to the developer');
@@ -99,6 +99,10 @@
       t = t.replace(/on the Save Garage Discord/gi, 'in this build');
       t = t.replace(/join (the )?save garage discord/gi, 'community');
       if (/savegarage\.dev/i.test(t)) t = t.replace(/savegarage\.dev/gi, 'this custom build');
+      t = t.replace(/Josiah Saves right now:\s*/gi, '');
+      t = t.replace(/Josiah Saves has no workers online right now\.?/gi, 'This console step needs a PS5 worker.');
+      t = t.replace(/Josiah Saves has no workers online\.?/gi, 'This console step needs a PS5 worker.');
+      t = t.replace(/no workers online/gi, 'local tools ready');
       if (n.parentNode && !(n.parentNode.closest && n.parentNode.closest('.legal'))) t = t.replace(/\bSave Garage\b/g, 'JOSIAH SAVE EDITOR');
       if (t !== o) n.nodeValue = t;
     }
