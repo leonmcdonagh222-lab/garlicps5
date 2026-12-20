@@ -263,9 +263,10 @@ jobs:
            with Josiah Saves at http://127.0.0.1:47321.
           EOF
           dpkg-deb --build --root-owner-group "$DEB" "release/SaveGarage_${SG_VERSION}_amd64.deb"
-          dpkg-deb --info "release/SaveGarage_${SG_VERSION}_amd64.deb"
-          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "opt/savegarage/SaveGarage"
-          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "savegarage.desktop"
+          dpkg-deb --info "release/SaveGarage_${SG_VERSION}_amd64.deb" >/dev/null
+          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" > build/contents.txt
+          grep "opt/savegarage/SaveGarage" build/contents.txt >/dev/null
+          grep "savegarage.desktop" build/contents.txt >/dev/null
 
       - name: Add Linux apps to release
         env:
