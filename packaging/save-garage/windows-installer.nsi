@@ -1,12 +1,12 @@
-; Save Garage custom per-user Windows installer (NSIS) for JOSIAHMODZ7
+; JOSIAH SAVE EDITOR custom per-user Windows installer (NSIS) for JOSIAHMODZ7
 ; Build from the project root after the portable files are in stage\SaveGarage:
 ;   makensis packaging\save-garage\windows-installer.nsi
 
 Unicode true
 
 !define ROOT "..\.."
-!define APP_NAME "Save Garage"
-!define APP_VERSION "1.67.1"
+!define APP_NAME "JOSIAH SAVE EDITOR"
+!define APP_VERSION "1.68.0"
 !define APP_PUBLISHER "JOSIAHMODZ7"
 !define APP_REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\SaveGarageJosiah"
 !define APP_DIR "$LOCALAPPDATA\Programs\SaveGarage"
@@ -22,10 +22,10 @@ SetCompressor /SOLID lzma
 Icon "${ICON}"
 UninstallIcon "${ICON}"
 
-VIProductVersion "1.67.1.0"
+VIProductVersion "1.68.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
-VIAddVersionKey "FileDescription" "Save Garage custom installer for JOSIAHMODZ7"
+VIAddVersionKey "FileDescription" "JOSIAH SAVE EDITOR installer for JOSIAHMODZ7"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "LegalCopyright" "GPL-3.0"
 
@@ -40,10 +40,10 @@ Section "Install"
     File /r "${STAGE}\*.*"
     File "${ICON}"
 
-    CreateShortCut "$DESKTOP\Save Garage.lnk" "$INSTDIR\Start Save Garage.bat" "" "$INSTDIR\icon.ico" 0
-    CreateDirectory "$SMPROGRAMS\Save Garage"
-    CreateShortCut "$SMPROGRAMS\Save Garage\Save Garage.lnk" "$INSTDIR\Start Save Garage.bat" "" "$INSTDIR\icon.ico" 0
-    CreateShortCut "$SMPROGRAMS\Save Garage\Uninstall Save Garage.lnk" "$INSTDIR\uninstall.exe"
+    CreateShortCut "$DESKTOP\JOSIAH SAVE EDITOR.lnk" "$INSTDIR\Start Save Garage.bat" "" "$INSTDIR\icon.ico" 0
+    CreateDirectory "$SMPROGRAMS\JOSIAH SAVE EDITOR"
+    CreateShortCut "$SMPROGRAMS\JOSIAH SAVE EDITOR\JOSIAH SAVE EDITOR.lnk" "$INSTDIR\Start Save Garage.bat" "" "$INSTDIR\icon.ico" 0
+    CreateShortCut "$SMPROGRAMS\JOSIAH SAVE EDITOR\Uninstall JOSIAH SAVE EDITOR.lnk" "$INSTDIR\uninstall.exe"
 
     WriteUninstaller "$INSTDIR\uninstall.exe"
 
@@ -61,9 +61,13 @@ SectionEnd
 
 Section "Uninstall"
     Delete "$DESKTOP\Save Garage.lnk"
+    Delete "$DESKTOP\JOSIAH SAVE EDITOR.lnk"
     Delete "$SMPROGRAMS\Save Garage\Save Garage.lnk"
+    Delete "$SMPROGRAMS\JOSIAH SAVE EDITOR\JOSIAH SAVE EDITOR.lnk"
     Delete "$SMPROGRAMS\Save Garage\Uninstall Save Garage.lnk"
+    Delete "$SMPROGRAMS\JOSIAH SAVE EDITOR\Uninstall JOSIAH SAVE EDITOR.lnk"
     RMDir "$SMPROGRAMS\Save Garage"
+    RMDir "$SMPROGRAMS\JOSIAH SAVE EDITOR"
 
     RMDir /r "$INSTDIR"
 
