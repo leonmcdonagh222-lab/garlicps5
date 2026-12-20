@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Save Garage
-Comment=Custom Save Garage for JOSIAHMODZ7
+Name=JOSIAH SAVE EDITOR
+Comment=JOSIAH SAVE EDITOR - custom Save Garage for JOSIAHMODZ7, opens as a desktop window
 Exec=savegarage %U
 Icon=savegarage
 Terminal=false
