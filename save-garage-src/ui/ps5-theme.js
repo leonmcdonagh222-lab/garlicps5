@@ -1,4 +1,5 @@
-// Josiah Modz custom build: always the white and blue PS5 theme, and nothing goes to the original servers.
+// JOSIAH SAVE EDITOR custom build: white and blue PS5 theme, no premium or Discord controls,
+// and nothing goes to the original servers.
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -84,14 +85,15 @@
     '#discord-pill', '#support-pill', '#vip-pill', '#update-pill', '#update', '#discord', '.gs-live', '.nav-workers',
     '[data-sg-discord]', '.vip-link', '.support-link', '[data-act="vip"]', '[data-act="support"]',
     '[data-act="update-open"]', '[data-act="update-check"]', '[data-act="update-auto"]',
-    '[data-view="discord"]', '[data-view="support"]', '.guide-link', '.st3-guide'
+    '[data-act="support-open"]', '[data-act="support-dismiss"]', '[data-act="support-nudge-dismiss"]',
+    '[data-view="discord"]', '[data-view="support"]', '.gs-priority', '.guide-link', '.st3-guide', '.mast-art'
   ].join(',');
   function fixText() {
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
     var n;
     while ((n = w.nextNode())) {
       var t = n.nodeValue, o = t;
-      if (!t || !/Discord|Priority key|savegarage\.dev|official releases|Save Garage|workers? online|Josiah Saves right now/i.test(t)) continue;
+      if (!t || !/Discord|Priority key|savegarage\.dev|official releases|Save Garage|GarlicSaves|workers? online|Josiah Saves right now|Update automatically|Check for updates/i.test(t)) continue;
       t = t.replace(/Have a Priority key\?[^]*?all it takes\.?/gi, '');
       t = t.replace(/send them to us on Discord or GitHub/gi, 'send them to the developer');
       t = t.replace(/on Discord or GitHub/gi, 'to the developer');
@@ -103,9 +105,22 @@
       t = t.replace(/Josiah Saves has no workers online right now\.?/gi, 'This console step needs a PS5 worker.');
       t = t.replace(/Josiah Saves has no workers online\.?/gi, 'This console step needs a PS5 worker.');
       t = t.replace(/no workers online/gi, 'local tools ready');
-      if (n.parentNode && !(n.parentNode.closest && n.parentNode.closest('.legal'))) t = t.replace(/\bSave Garage\b/g, 'JOSIAH SAVE EDITOR');
+      if (n.parentNode && !(n.parentNode.closest && n.parentNode.closest('.legal'))) {
+        t = t.replace(/\bSave Garage\b/g, 'JOSIAH SAVE EDITOR');
+        t = t.replace(/\bGarlicSaves\b/g, 'Josiah Saves');
+      }
       if (t !== o) n.nodeValue = t;
     }
+  }
+  function hideServiceOptions() {
+    // Hide sign-in advanced options for original online services that are off in this build.
+    byText('label', /Save Garage pool|use .*pool|backup service|waiting line/i);
+    byText('summary, button, a', /^(Support|Support the project|Get VIP|Join Discord|Check for updates|Update automatically|Restart now|What’s new)$/i);
+    byText('p, .note, .callout, details', /Priority key|Priority comes with|Josiah Saves Priority|Save Garage pool|backup service|Check for updates|Update automatically/i);
+    document.querySelectorAll('.mast-side a[href], .foot a[href]').forEach(function (a) {
+      var h = hostOf(a.getAttribute('href') || '');
+      if (h && BAD_HOSTS.some(function (d) { return h === d || h.slice(-(d.length + 1)) === '.' + d; })) drop(a);
+    });
   }
   function clean() {
     try {
@@ -113,7 +128,7 @@
       document.querySelectorAll('a[href]').forEach(function (a) {
         if (badLink(a)) {
           var label = (a.textContent || '').trim();
-          if (/source|release|github|discord|savegarage|vip|support|tip|donat/i.test(label + ' ' + (a.className || ''))) {
+          if (/source|release|github|discord|savegarage|vip|support|tip|donat|update|download/i.test(label + ' ' + (a.className || ''))) {
             drop(a);
           } else {
             a.removeAttribute('href');
@@ -121,13 +136,14 @@
           }
         }
       });
-      byText('button, a, summary', /^(Check for updates|Update automatically|Release notes|Source and official releases|Join Discord|Support|Get VIP)$/i);
-      byText('p, div, details', /Have a Priority key\?/);
+      hideServiceOptions();
       fixText();
-      var art = document.querySelector('.mast-art');
-      if (art) art.style.display = 'none';
       var brandImg = document.querySelector('.brand img');
-      if (brandImg && !/\/pfp\.svg(\?|$)/.test(brandImg.getAttribute('src') || '')) brandImg.setAttribute('src', 'art/pfp.svg');
+      if (brandImg) {
+        if (!/\/pfp\.svg(\?|$)/.test(brandImg.getAttribute('src') || '')) brandImg.setAttribute('src', 'art/pfp.svg');
+        brandImg.setAttribute('alt', 'JOSIAH SAVE EDITOR');
+        brandImg.style.width = '44px'; brandImg.style.height = '44px';
+      }
       var sub = document.querySelector('.brand-sub');
       if (sub) sub.textContent = 'JOSIAH SAVE EDITOR';
       var legal = document.querySelector('.legal');
