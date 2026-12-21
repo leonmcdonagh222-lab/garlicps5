@@ -1,0 +1,103 @@
+name: Build JOSIAH SAVE EDITOR macOS app 14
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SG_VERSION: "1.69.0"
+  SG_TAG: "save-garage-custom-1.69.0"
+  REPO: ${{ github.repository }}
+
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make icon and download portable app
+        run: |
+          set -euo pipefail
+          npm install --no-save --silent @resvg/resvg-js
+          node packaging/save-garage/render-icon.mjs docs/img/save-garage-pfp.svg build/icon.png 1024
+          curl -fsSL "https://github.com/$REPO/releases/download/$SG_TAG/SaveGarage-$SG_VERSION-macos.zip" -o sg.zip
+          mkdir -p stage
+          unzip -q sg.zip -d stage
+          test -f "stage/SaveGarage/Start Save Garage.command"
+      - name: Build app and disk image
+        run: |
+          set -euo pipefail
+          APP="dist/JOSIAH SAVE EDITOR.app"
+          rm -rf dist dmg
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" release
+          cp -R "stage/SaveGarage" "$APP/Contents/Resources/SaveGarage"
+          chmod +x "$APP/Contents/Resources/SaveGarage/Start Save Garage.command"
+          ICONSET="dist/SaveGarage.iconset"
+          mkdir -p "$ICONSET"
+          for s in 16 32 128 256 512; do
+            sips -z "$s" "$s" build/icon.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+            d=$((s * 2))
+            sips -z "$d" "$d" build/icon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+          done
+          iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/icon.icns"
+          cat > "$APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>JOSIAH SAVE EDITOR</string>
+            <key>CFBundleDisplayName</key><string>JOSIAH SAVE EDITOR</string>
+            <key>CFBundleIdentifier</key><string>com.josiahmcdz7.savegarage</string>
+            <key>CFBundleVersion</key><string>${SG_VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${SG_VERSION}</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleExecutable</key><string>SaveGarage</string>
+            <key>CFBundleIconFile</key><string>icon.icns</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          cat > "$APP/Contents/MacOS/SaveGarage" <<'SH'
+          #!/bin/bash
+          HERE="$(cd "$(dirname "$0")/../Resources/SaveGarage" && pwd)"
+          cd "$HERE" || exit 1
+          exec /bin/bash "$HERE/Start Save Garage.command"
+          SH
+          chmod +x "$APP/Contents/MacOS/SaveGarage"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+          mkdir -p dmg
+          cp -R "$APP" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "JOSIAH SAVE EDITOR" -srcfolder dmg -ov -format UDZO "release/SaveGarage-${SG_VERSION}-macOS.dmg"
+          hdiutil verify "release/SaveGarage-${SG_VERSION}-macOS.dmg"
+          dmg="release/SaveGarage-${SG_VERSION}-macOS.dmg"
+          mount="$RUNNER_TEMP/sg-dmg-mount"
+          rm -rf "$mount"
+          mkdir -p "$mount"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+          cleanup() { hdiutil detach "$mount" -quiet || true; }
+          trap cleanup EXIT
+          test -d "$mount/JOSIAH SAVE EDITOR.app"
+          test -L "$mount/Applications"
+          test -f "$mount/JOSIAH SAVE EDITOR.app/Contents/Resources/icon.icns"
+          test -x "$mount/JOSIAH SAVE EDITOR.app/Contents/MacOS/SaveGarage"
+          test -f "$mount/JOSIAH SAVE EDITOR.app/Contents/Resources/SaveGarage/Start Save Garage.command"
+          codesign --verify --deep --strict "$mount/JOSIAH SAVE EDITOR.app"
+      - name: Upload macOS app and refresh checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload "$SG_TAG" "release/SaveGarage-${SG_VERSION}-macOS.dmg" --clobber --repo "$REPO"
+          sleep 8
+          rm -rf assets
+          mkdir assets
+          gh release download "$SG_TAG" --repo "$REPO" --dir assets
+          cd assets
+          rm -f SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$SG_TAG" SHA256SUMS.txt --clobber --repo "$REPO"
