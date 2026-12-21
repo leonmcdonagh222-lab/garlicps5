@@ -21,7 +21,6 @@ from models import get_db
 from services.files import extract_account_id_from_zip
 from services.jobs import get_or_create_job_logger
 from services.titles import lookup_title
-from utils.extras import group_supporters
 
 jobs_bp = Blueprint("jobs", __name__)
 
@@ -179,33 +178,11 @@ async def job_status(job_id):
         finally:
             await db.close()
 
-    supporters = []
-    anonymous_count = 0
-    if job.status == "done":
-        db = await get_db()
-        try:
-            cursor = await db.execute(
-                "SELECT from_name, is_subscription_payment, tier_name "
-                "FROM kofi_supporters "
-                'WHERE LOWER(COALESCE(from_name, "")) != "anonymous" '
-                "ORDER BY created_at DESC LIMIT 40"
-            )
-            supporters = group_supporters([dict(r) for r in await cursor.fetchall()])
-            cursor = await db.execute(
-                "SELECT COUNT(*) FROM kofi_supporters "
-                'WHERE LOWER(COALESCE(from_name, "")) = "anonymous"'
-            )
-            anonymous_count = (await cursor.fetchone())[0]
-        finally:
-            await db.close()
-
     return await render_template(
         "job_status.html",
         job=job,
         queue_position=queue_position,
         queue_total=queue_total,
-        supporters=supporters,
-        anonymous_count=anonymous_count,
         throttle_pending=_throttle_pending,
     )
 

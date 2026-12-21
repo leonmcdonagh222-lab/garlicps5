@@ -7,7 +7,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
 BIN="${1:-dist/JosiahSaves}"
-VERSION="${2:-1.2.0}"
+VERSION="${2:-1.3.0}"
 OUT="$ROOT/release"
 TOOL_URL="https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
 

@@ -149,8 +149,6 @@ async def device_token():
                     "worker_key": row["worker_key"],
                     "installation_id": row["installation_id"],
                     "username": user["username"] if user else "",
-                    "supporter": False,
-                    "supporter_until": None,
                 }
             )
 

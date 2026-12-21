@@ -156,9 +156,39 @@ def detect_lan_ip() -> str:
     return "127.0.0.1"
 
 
+def load_env_file(env_path: Path, data_dir: Path) -> None:
+    """Put the saved secrets and database path into this process, whatever its working folder is."""
+    try:
+        from dotenv import dotenv_values
+
+        values = dotenv_values(env_path)
+    except Exception:
+        return
+    for key in ("SECRET_KEY", "WORKER_SIGNING_KEY", "WORKER_KEY", "DATABASE_PATH"):
+        value = str(values.get(key) or "").strip()
+        if not value or os.environ.get(key):
+            continue
+        if key == "DATABASE_PATH" and not os.path.isabs(value):
+            value = str(data_dir / value)
+        os.environ[key] = value
+
+
+def server_responding(port: int, timeout: float = 0.7) -> bool:
+    """True when another Josiah Saves window already serves this port."""
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=timeout) as resp:
+            head = resp.read(4096).decode("utf-8", "ignore")
+            return resp.status == 200 and "Josiah Saves" in head
+    except Exception:
+        return False
+
+
 def prepare_environment(data_dir: Path, resources: Path, port: int) -> Path:
     """Set env vars for the embedded server and return the env file path."""
     env_path = ensure_env_file(data_dir)
+    load_env_file(env_path, data_dir)
     titles_db = ensure_titles_db(data_dir, resources)
     worker_host = read_env_value(env_path, "WORKER_SERVER_HOST") or detect_lan_ip()
 
@@ -326,7 +356,7 @@ def open_app_window(url: str, data_dir: Path, server: ServerThread) -> bool:
 
     logger.info("Opened app window with %s", browser)
     try:
-        while server.is_alive() and process.poll() is None:
+        while (server is None or server.is_alive()) and process.poll() is None:
             time.sleep(0.4)
     except KeyboardInterrupt:
         pass
@@ -372,7 +402,8 @@ def launch_window(url: str, data_dir: Path, server: ServerThread) -> None:
 
     logger.info("No app-window browser found; opening the default browser")
     open_browser(url)
-    wait_while_running(server)
+    if server is not None:
+        wait_while_running(server)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -408,7 +439,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.version:
-        print("Josiah Saves desktop 1.2.0")
+        print("Josiah Saves desktop 1.3.0")
         return 0
 
     data_dir = (
@@ -425,6 +456,11 @@ def main(argv: list[str] | None = None) -> int:
     setup_logging(data_dir, stream=args.server or args.browser)
 
     try:
+        if not args.port and not args.server and server_responding(DEFAULT_PORT):
+            existing_url = f"http://127.0.0.1:{DEFAULT_PORT}/"
+            logger.info("Josiah Saves is already running at %s", existing_url)
+            launch_window(existing_url, data_dir, None)
+            return 0
         port = choose_port(args.port)
         env_path = prepare_environment(data_dir, resources, port)
         worker_host = os.environ["WORKER_SERVER_HOST"]

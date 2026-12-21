@@ -3,7 +3,6 @@ from quart import Blueprint, redirect, render_template, session, url_for
 from auth import login_required
 from models import get_db
 from services.jobs import get_user_jobs
-from utils.extras import group_supporters
 
 main_bp = Blueprint("main", __name__)
 
@@ -70,12 +69,6 @@ async def about():
 @main_bp.route("/disclaimer")
 async def disclaimer():
     return await render_template("disclaimer.html")
-
-
-@main_bp.route("/donate")
-async def donate():
-    # Premium and donation parts are removed from Josiah Saves.
-    return await render_template("donate.html", supporters=[], anonymous_count=0)
 
 
 @main_bp.route("/profiles", methods=["POST"])

@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Job Status{% endblock %}
-{% block supporters_footer %}{% endblock %}
-{% block footer_text %}<p style="font-size:0.8rem; color: var(--text-2);">Josiah Saves is free. No donations, subscriptions or ads.</p>{% endblock %}
+{% block footer_text %}<p style="font-size:0.8rem; color: var(--text-2);">Josiah Saves is free. No subscriptions or ads.</p>{% endblock %}
 {% block content %}
 <h1>Job: {{ job.operation }} <span class="status-{{ job.status }}" id="status-badge">{{ job.status }}</span></h1>
 {% if job.params and job.params.get('game_title') %}

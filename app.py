@@ -4,8 +4,6 @@ from dotenv import load_dotenv
 from markupsafe import Markup
 from quart import Quart, Response, render_template, session
 
-from utils.extras import group_supporters
-
 load_dotenv()
 
 
@@ -298,30 +296,6 @@ def create_app():
         except (OSError, ValueError):
             pass
 
-        footer_supporters = []
-        footer_anonymous_count = 0
-        try:
-            db = await get_db()
-            try:
-                cursor = await db.execute(
-                    "SELECT from_name, is_subscription_payment, tier_name "
-                    "FROM kofi_supporters "
-                    "WHERE LOWER(COALESCE(from_name, '')) != 'anonymous' "
-                    "ORDER BY created_at DESC LIMIT 60"
-                )
-                footer_supporters = group_supporters(
-                    [dict(r) for r in await cursor.fetchall()]
-                )
-                cursor = await db.execute(
-                    "SELECT COUNT(*) FROM kofi_supporters "
-                    "WHERE LOWER(COALESCE(from_name, '')) = 'anonymous'"
-                )
-                footer_anonymous_count = (await cursor.fetchone())[0]
-            finally:
-                await db.close()
-        except Exception:
-            pass
-
         return dict(
             workers_online=ps4_count + ps5_count,
             ps4_workers=ps4_count,
@@ -330,8 +304,6 @@ def create_app():
             adsense_client=os.getenv("ADSENSE_CLIENT_ID", ""),
             admin_messages=admin_msgs,
             maintenance=maint,
-            footer_supporters=footer_supporters,
-            footer_anonymous_count=footer_anonymous_count,
         )
 
     @app.before_serving

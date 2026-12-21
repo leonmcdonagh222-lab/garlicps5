@@ -6,7 +6,7 @@ Unicode true
 
 !define ROOT "..\.."
 !define APP_NAME "JOSIAH SAVE EDITOR"
-!define APP_VERSION "1.68.0"
+!define APP_VERSION "1.69.0"
 !define APP_PUBLISHER "JOSIAHMODZ7"
 !define APP_REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\SaveGarageJosiah"
 !define APP_DIR "$LOCALAPPDATA\Programs\SaveGarage"
@@ -22,7 +22,7 @@ SetCompressor /SOLID lzma
 Icon "${ICON}"
 UninstallIcon "${ICON}"
 
-VIProductVersion "1.68.0.0"
+VIProductVersion "1.69.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "FileDescription" "JOSIAH SAVE EDITOR installer for JOSIAHMODZ7"
@@ -40,9 +40,9 @@ Section "Install"
     File /r "${STAGE}\*.*"
     File "${ICON}"
 
-    CreateShortCut "$DESKTOP\JOSIAH SAVE EDITOR.lnk" "$INSTDIR\Start Save Garage.bat" "" "$INSTDIR\icon.ico" 0
+    CreateShortCut "$DESKTOP\JOSIAH SAVE EDITOR.lnk" "$INSTDIR\Open JOSIAH SAVE EDITOR.vbs" "" "$INSTDIR\icon.ico" 0
     CreateDirectory "$SMPROGRAMS\JOSIAH SAVE EDITOR"
-    CreateShortCut "$SMPROGRAMS\JOSIAH SAVE EDITOR\JOSIAH SAVE EDITOR.lnk" "$INSTDIR\Start Save Garage.bat" "" "$INSTDIR\icon.ico" 0
+    CreateShortCut "$SMPROGRAMS\JOSIAH SAVE EDITOR\JOSIAH SAVE EDITOR.lnk" "$INSTDIR\Open JOSIAH SAVE EDITOR.vbs" "" "$INSTDIR\icon.ico" 0
     CreateShortCut "$SMPROGRAMS\JOSIAH SAVE EDITOR\Uninstall JOSIAH SAVE EDITOR.lnk" "$INSTDIR\uninstall.exe"
 
     WriteUninstaller "$INSTDIR\uninstall.exe"

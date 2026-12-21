@@ -345,23 +345,14 @@ async def account_info(user_id):
     db = await get_db()
     try:
         cursor = await db.execute(
-            "SELECT username, supporter_until FROM users WHERE id = ?", (user_id,)
+            "SELECT username FROM users WHERE id = ?", (user_id,)
         )
         row = await cursor.fetchone()
     finally:
         await db.close()
     if not row:
         return jsonify({"error": "Account not found"}), 404
-    return jsonify(
-        {
-            "username": row["username"],
-            "supporter": False,
-            "supporter_until": None,
-            "subscription_type": None,
-            "auto_renew": None,
-            "next_renewal": None,
-        }
-    )
+    return jsonify({"username": row["username"]})
 
 
 @api_v1_bp.route("/stats", methods=["GET"])

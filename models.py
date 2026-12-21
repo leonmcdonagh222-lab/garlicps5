@@ -160,22 +160,6 @@ CREATE TABLE IF NOT EXISTS sample_saves (
 );
 
 
-CREATE TABLE IF NOT EXISTS kofi_supporters (
-    id INTEGER PRIMARY KEY,
-    kofi_message_id TEXT UNIQUE,
-    type TEXT,
-    from_name TEXT,
-    message TEXT,
-    amount TEXT,
-    currency TEXT,
-    is_public INTEGER DEFAULT 1,
-    is_subscription_payment INTEGER DEFAULT 0,
-    tier_name TEXT,
-    timestamp TEXT,
-    raw_data TEXT,
-    is_manual INTEGER DEFAULT 0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
 
 INSERT OR IGNORE INTO settings (key, value) VALUES ('invite_only', '0');
 INSERT OR IGNORE INTO settings (key, value) VALUES ('worker_key_generation_enabled', '1');
@@ -219,8 +203,6 @@ MIGRATIONS = [
     "ALTER TABLE jobs ADD COLUMN completed_at TIMESTAMP",
     # users.last_seen for the "Online now" admin stat. Bumped by a
     # before_request hook (throttled to one write per 60s per user).
-    "ALTER TABLE users ADD COLUMN kofi_claim_code TEXT",
-    "ALTER TABLE users ADD COLUMN supporter_until TIMESTAMP",
     "ALTER TABLE users ADD COLUMN last_seen TIMESTAMP",
     "ALTER TABLE users ADD COLUMN last_ip TEXT",
     "ALTER TABLE worker_keys ADD COLUMN job_rate_limit INTEGER DEFAULT 0",

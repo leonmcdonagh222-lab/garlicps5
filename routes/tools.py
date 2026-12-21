@@ -505,6 +505,90 @@ def syscall_man_url(name):
     return f"https://man.freebsd.org/cgi/man.cgi?query={bare}&sektion=2"
 
 
+@tools_bp.route("/tools/api/entitlements/parse", methods=["POST"])
+@login_required
+async def api_parse_entitlements():
+    """Read an entitlement database on the local server, with no internet script."""
+    import json as _json
+    import re as _re
+    import sqlite3
+    import tempfile
+
+    files = await request.files
+    upload = files.get("file")
+    if upload is None:
+        return jsonify({"ok": False, "error": "No file was uploaded."}), 400
+    data = upload.read()
+    if not data or len(data) > 64 * 1024 * 1024:
+        return jsonify({"ok": False, "error": "The file is empty or too large."}), 400
+    is_ps5 = "4.db" in (upload.filename or "").lower()
+    entries = []
+    table_info = []
+    ent_tables = []
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+        conn = sqlite3.connect("file:%s?mode=ro" % tmp_path, uri=True)
+        try:
+            cur = conn.cursor()
+            tables = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+            for name in tables:
+                quoted = name.replace('"', '""')
+                try:
+                    count = cur.execute('SELECT COUNT(*) FROM "%s"' % quoted).fetchone()[0]
+                except Exception:
+                    count = 0
+                table_info.append({"name": name, "count": count})
+                if "entitlement" not in name.lower():
+                    continue
+                cols = [r[1] for r in cur.execute('PRAGMA table_info("%s")' % quoted)]
+                if "JSON" not in cols:
+                    continue
+                ent_tables.append(name)
+                for (row_json,) in cur.execute('SELECT JSON FROM "%s"' % quoted):
+                    try:
+                        item = _json.loads(row_json)
+                    except Exception:
+                        continue
+                    if not isinstance(item, dict):
+                        continue
+                    game_id = str(item.get("id") or "")
+                    attrs = item.get("entitlementAttributes") if is_ps5 else item.get("entitlement_attributes")
+                    if not attrs:
+                        attrs = item.get("entitlementAttributes") or item.get("entitlement_attributes") or []
+                    pkg_url = ""
+                    plat = ""
+                    if attrs and isinstance(attrs, list) and isinstance(attrs[0], dict):
+                        first = attrs[0]
+                        pkg_url = str(first.get("referencePackageUrl") or first.get("reference_package_url") or "")
+                        plat = str(first.get("platformId") or first.get("platform_id") or "")
+                    meta = item.get("gameMeta") or item.get("game_meta") or {}
+                    title = str(meta.get("name") or "") if isinstance(meta, dict) else ""
+                    if not title:
+                        title = str(item.get("name") or "")
+                    product = item.get("product_meta") or item.get("productMeta") or {}
+                    content_type = str(product.get("content_type") or product.get("contentType") or "") if isinstance(product, dict) else ""
+                    match = _re.search(r"(CUSA\d{5}|PPSA\d{5})", game_id)
+                    title_id = match.group(1) if match else ""
+                    if game_id or title:
+                        entries.append({"id": game_id, "title": title, "url": pkg_url,
+                                        "title_id": title_id, "content_type": content_type,
+                                        "platform": plat or ("ps5" if is_ps5 else "ps4")})
+        finally:
+            conn.close()
+    except sqlite3.Error as exc:
+        return jsonify({"ok": False, "error": "Could not read the database: %s" % exc}), 400
+    finally:
+        if tmp_path:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+    return jsonify({"ok": True, "entries": entries, "table_info": table_info, "ent_tables": len(ent_tables)})
+
+
 @tools_bp.route("/tools/api/entitlements", methods=["POST"])
 @login_required
 async def api_submit_entitlements():
