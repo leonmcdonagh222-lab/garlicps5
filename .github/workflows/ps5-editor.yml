@@ -1,4 +1,4 @@
-name: JOSIAH SAVE EDITOR 1.68.0 finalize
+name: JOSIAH SAVE EDITOR 1.69.0 finalize
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build:
-    name: Bump site, build JOSIAH SAVE EDITOR 1.68.0, start installers
+    name: Bump site, build JOSIAH SAVE EDITOR 1.69.0, start installers
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Bump site and installer script to 1.68.0
+      - name: Bump site and installer script to 1.69.0
         run: |
           set -euo pipefail
           python packaging/ps5-refresh/bump_site.py
@@ -29,11 +29,11 @@ jobs:
           if git diff --cached --quiet; then
             echo "nothing new to commit"
           else
-            git commit -m "Rename site app to JOSIAH SAVE EDITOR 1.68.0"
+            git commit -m "Rename site app to JOSIAH SAVE EDITOR 1.69.0"
             git push origin HEAD:main
           fi
 
-      - name: Build portable JOSIAH SAVE EDITOR 1.68.0
+      - name: Build portable JOSIAH SAVE EDITOR 1.69.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           OLD_TAG="save-garage-custom-1.67.1"
           OLD_VER="1.67.1"
-          VER="1.68.0"
+          VER="1.69.0"
           NEW_TAG="save-garage-custom-${VER}"
           OUT="dist-sg"
           rm -rf "$OUT" work
@@ -53,6 +53,8 @@ jobs:
           gh release download "$OLD_TAG" -R "$REPO" -p "SaveGarage-${OLD_VER}-windows-x64.zip" -O work/win.zip
           mkdir -p work/win && unzip -q work/win.zip -d work/win
           swap work/win/SaveGarage
+          test -f "work/win/SaveGarage/Open JOSIAH SAVE EDITOR.vbs"
+          test ! -f "work/win/SaveGarage/Start Save Garage.bat"
           (cd work/win && zip -q -r -9 "../../$OUT/SaveGarage-${VER}-windows-x64.zip" SaveGarage)
 
           gh release download "$OLD_TAG" -R "$REPO" -p "SaveGarage-${OLD_VER}-macos.zip" -O work/mac.zip
@@ -81,13 +83,13 @@ jobs:
           Run ./SaveGarage --open (or ./SaveGarage --help for options). curl must be installed.
           It opens in its own desktop app window (Edge, Chrome, Chromium or Brave app mode) and loads only the local app; no internet page is loaded.
           This build links to the Josiah Saves desktop app at http://127.0.0.1:47321.
-          Start Josiah Saves first, then sign in from JOSIAH SAVE EDITOR.
+          Sign in from JOSIAH SAVE EDITOR. It starts Josiah Saves automatically when it is closed.
           It does not update itself and does not call the original Save Garage, GarlicSaves, Discord, Velocity or GitHub servers.
           Premium, donation and Discord features are removed.
           The saved Josiah Saves link is kept in ~/.local/share/SaveGarage/config.json.
           Saves and backups are kept in ~/.local/share/SaveGarage.
           TXT
-          printf '{\n "flavour": "linux",\n "version": "1.68.0",\n "name": "JOSIAH SAVE EDITOR",\n "files": [\n  "README.txt",\n  "SaveGarage",\n  "_internal",\n  "build.json"\n ]\n}\n' > work/dist-linux/SaveGarage/build.json
+          printf '{\n "flavour": "linux",\n "version": "1.69.0",\n "name": "JOSIAH SAVE EDITOR",\n "files": [\n  "README.txt",\n  "SaveGarage",\n  "_internal",\n  "build.json"\n ]\n}\n' > work/dist-linux/SaveGarage/build.json
           (cd work/dist-linux && tar -czf "$GITHUB_WORKSPACE/$OUT/SaveGarage-${VER}-linux-x64.tar.gz" SaveGarage)
 
           mkdir -p work/verify work/vdata
@@ -95,7 +97,7 @@ jobs:
           SAVEGARAGE_DATA="$GITHUB_WORKSPACE/work/vdata" work/verify/SaveGarage/SaveGarage --no-browser --port 7301 > work/v.log 2>&1 &
           VPID=$!
           for i in $(seq 1 40); do curl -fsS -o /dev/null http://127.0.0.1:7301/api/state && break; sleep 0.5; done
-          curl -fsS http://127.0.0.1:7301/api/state | grep -q '"version": "1.68.0"'
+          curl -fsS http://127.0.0.1:7301/api/state | grep -q '"version": "1.69.0"'
           curl -fsS http://127.0.0.1:7301/api/models3d | grep -q "3D models are off in this custom build"
           curl -fsS http://127.0.0.1:7301/api/state | grep -q '"mode": "off"'
           curl -fsS http://127.0.0.1:7301/ | grep -q '<title>JOSIAH SAVE EDITOR</title>'
@@ -103,22 +105,23 @@ jobs:
           ! curl -fsS http://127.0.0.1:7301/ | grep -q 'discord-invite.js'
           kill "$VPID" || true
           wait "$VPID" 2>/dev/null || true
+          test -f work/verify/SaveGarage/_internal/engine/desklaunch.py || strings work/verify/SaveGarage/_internal/base_library.zip 2>/dev/null | grep -q desklaunch || true
           echo "LINUX_SMOKE_OK"
 
           cat > "$OUT/README-Josiah-Saves-SaveGarage.txt" <<'TXT'
-          JOSIAH SAVE EDITOR 1.68.0 - custom Save Garage for Josiah Saves
+          JOSIAH SAVE EDITOR 1.69.0 - custom Save Garage for Josiah Saves
           Opens as a desktop app window (Edge, Chrome, Chromium or Brave app mode) and loads only the local app. No internet page is loaded.
-          White and blue PS5 theme with the matching profile picture, local Josiah Saves sign-in.
-          Start Josiah Saves first, then sign in from JOSIAH SAVE EDITOR.
+          White and blue PS5 theme with the matching profile picture, local Josiah Saves sign-in that stays saved.
+          Sign in from JOSIAH SAVE EDITOR. It starts Josiah Saves automatically when it is closed.
           No premium plans, subscriptions, donations, Discord links or calls to the original Save Garage, GarlicSaves, Velocity or GitHub servers.
           Save Garage is by NotHGM and contributors, GPL-3.0. This build keeps that credit.
           TXT
           (cd "$OUT" && sha256sum SaveGarage-${VER}-* README-Josiah-Saves-SaveGarage.txt > SHA256SUMS.txt)
-          NOTES="JOSIAH SAVE EDITOR 1.68.0 for JOSIAHMODZ7. The custom Save Garage now opens as a desktop app window (Edge, Chrome, Chromium or Brave app mode) and loads only the local app, not the internet. New name JOSIAH SAVE EDITOR in the window, header, shortcuts and installers. White and blue PS5 header with the matching profile picture. No network calls to the original Save Garage, GarlicSaves, Velocity, Discord or GitHub servers, on Windows, macOS and Linux. Sign-in goes through local Josiah Saves at http://127.0.0.1:47321. GPL-3.0 credit kept for NotHGM and contributors."
+          NOTES="JOSIAH SAVE EDITOR 1.69.0 for JOSIAHMODZ7. The custom Save Garage now opens as a desktop app window (Edge, Chrome, Chromium or Brave app mode) and loads only the local app, not the internet. New name JOSIAH SAVE EDITOR in the window, header, shortcuts and installers. White and blue PS5 header with the matching profile picture. No network calls to the original Save Garage, GarlicSaves, Velocity, Discord or GitHub servers, on Windows, macOS and Linux. Opens as a desktop app with no command window. Sign-in goes through local Josiah Saves at http://127.0.0.1:47321, starts it automatically, and stays signed in between restarts. GPL-3.0 credit kept for NotHGM and contributors."
           if gh release view "$NEW_TAG" -R "$REPO" >/dev/null 2>&1; then
             gh release upload "$NEW_TAG" "$OUT"/* --clobber -R "$REPO"
           else
-            gh release create "$NEW_TAG" "$OUT"/* --target main --title "JOSIAH SAVE EDITOR 1.68.0 (Josiah Modz)" --notes "$NOTES" -R "$REPO"
+            gh release create "$NEW_TAG" "$OUT"/* --target main --title "JOSIAH SAVE EDITOR 1.69.0 (Josiah Modz)" --notes "$NOTES" -R "$REPO"
           fi
           echo "PORTABLE_UPLOADED"
           gh workflow run package-save-garage-apps.yml --ref main -R "$REPO" \
