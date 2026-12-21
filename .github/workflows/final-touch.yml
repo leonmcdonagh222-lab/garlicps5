@@ -1,0 +1,50 @@
+name: Final site and checksum touch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Update site link and push
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('docs/index.html')
+          t = p.read_text(encoding='utf-8')
+          t = t.replace('SaveGarage-1.69.0-macOS.dmg', 'SaveGarage-1.69.0-macOS-app.zip')
+          t = t.replace('<span class="dl-os">macOS</span><span class="dl-meta">.dmg · about 32 MB</span>', '<span class="dl-os">macOS</span><span class="dl-meta">.zip app</span>')
+          t = t.replace('Save Garage comes as a Windows setup .exe, macOS .dmg, and Linux AppImage. Each one installs the app and its custom profile picture.', 'Save Garage comes as a Windows setup .exe, a macOS app .zip, and a Linux AppImage. Each one opens as a desktop app with the same custom profile picture.')
+          p.write_text(t, encoding='utf-8')
+          PY
+          git config user.name "Josiah Modz"
+          git config user.email "noreply@users.noreply.github.com"
+          git add docs/index.html
+          if git diff --cached --quiet; then
+            echo "site already updated"
+          else
+            git commit -m "Point JOSIAH SAVE EDITOR macOS download to app zip"
+            git push origin HEAD:main
+          fi
+      - name: Refresh JOSIAH SAVE EDITOR checksums
+        run: |
+          set -euo pipefail
+          rm -rf assets
+          mkdir assets
+          gh release download save-garage-custom-1.69.0 --repo "$REPO" --dir assets
+          cd assets
+          rm -f SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload save-garage-custom-1.69.0 SHA256SUMS.txt --clobber --repo "$REPO"
