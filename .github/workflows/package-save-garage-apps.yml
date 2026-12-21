@@ -6,18 +6,18 @@ on:
       version:
         description: "Save Garage version"
         required: true
-        default: "1.68.0"
+        default: "1.69.0"
       tag:
         description: "Release tag that holds the portable Save Garage files"
         required: true
-        default: "save-garage-custom-1.68.0"
+        default: "save-garage-custom-1.69.0"
 
 permissions:
   contents: write
 
 env:
-  SG_VERSION: ${{ github.event.inputs.version || '1.68.0' }}
-  SG_TAG: ${{ github.event.inputs.tag || 'save-garage-custom-1.68.0' }}
+  SG_VERSION: ${{ github.event.inputs.version || '1.69.0' }}
+  SG_TAG: ${{ github.event.inputs.tag || 'save-garage-custom-1.69.0' }}
   REPO: ${{ github.repository }}
 
 jobs:
@@ -42,7 +42,8 @@ jobs:
           $url = "https://github.com/$env:REPO/releases/download/$env:SG_TAG/SaveGarage-$env:SG_VERSION-windows-x64.zip"
           Invoke-WebRequest -UseBasicParsing $url -OutFile sg.zip
           Expand-Archive -Path sg.zip -DestinationPath stage -Force
-          if (-not (Test-Path "stage\SaveGarage\Start Save Garage.bat")) { throw "Portable Save Garage files missing" }
+          if (-not (Test-Path "stage\SaveGarage\Open JOSIAH SAVE EDITOR.vbs")) { throw "Portable Save Garage launcher missing" }
+          if (Test-Path "stage\SaveGarage\Start Save Garage.bat") { throw "Command window launcher should not be present" }
 
       - name: Build Windows installer
         shell: pwsh
@@ -66,7 +67,8 @@ jobs:
           $setup = "release\SaveGarage-Setup-$env:SG_VERSION.exe"
           Start-Process -FilePath $setup -ArgumentList "/S" -Wait
           $installDir = Join-Path $env:LOCALAPPDATA "Programs\SaveGarage"
-          if (-not (Test-Path (Join-Path $installDir "Start Save Garage.bat"))) { throw "Installed app files missing" }
+          if (-not (Test-Path (Join-Path $installDir "Open JOSIAH SAVE EDITOR.vbs"))) { throw "Installed app launcher missing" }
+          if (Test-Path (Join-Path $installDir "Start Save Garage.bat")) { throw "Installed app should not use a command window" }
           if (-not (Test-Path (Join-Path $installDir "icon.ico"))) { throw "Installed app icon missing" }
           $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "JOSIAH SAVE EDITOR.lnk"
           if (-not (Test-Path $desktop)) { throw "Desktop shortcut missing" }
@@ -145,7 +147,8 @@ jobs:
           cat > "$APP/Contents/MacOS/SaveGarage" <<'SH'
           #!/bin/bash
           HERE="$(cd "$(dirname "$0")/../Resources/SaveGarage" && pwd)"
-          open -a Terminal "$HERE/Start Save Garage.command"
+          cd "$HERE" || exit 1
+          exec /bin/bash "$HERE/Start Save Garage.command"
           SH
           chmod +x "$APP/Contents/MacOS/SaveGarage"
 
@@ -263,10 +266,9 @@ jobs:
            with Josiah Saves at http://127.0.0.1:47321.
           EOF
           dpkg-deb --build --root-owner-group "$DEB" "release/SaveGarage_${SG_VERSION}_amd64.deb"
-          dpkg-deb --info "release/SaveGarage_${SG_VERSION}_amd64.deb" >/dev/null
-          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" > build/contents.txt
-          grep "opt/savegarage/SaveGarage" build/contents.txt >/dev/null
-          grep "savegarage.desktop" build/contents.txt >/dev/null
+          dpkg-deb --info "release/SaveGarage_${SG_VERSION}_amd64.deb"
+          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "opt/savegarage/SaveGarage"
+          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" | grep -q "savegarage.desktop"
 
       - name: Add Linux apps to release
         env:
