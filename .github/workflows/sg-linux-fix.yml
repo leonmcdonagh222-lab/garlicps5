@@ -1,0 +1,93 @@
+name: Build JOSIAH SAVE EDITOR Linux packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SG_VERSION: "1.69.0"
+  SG_TAG: "save-garage-custom-1.69.0"
+  REPO: ${{ github.repository }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make icon and download portable app
+        run: |
+          set -euo pipefail
+          npm install --no-save --silent @resvg/resvg-js
+          node packaging/save-garage/render-icon.mjs docs/img/save-garage-pfp.svg build/savegarage.png 512
+          curl -fsSL "https://github.com/$REPO/releases/download/$SG_TAG/SaveGarage-$SG_VERSION-linux-x64.tar.gz" -o sg.tar.gz
+          mkdir -p stage
+          tar -C stage -xzf sg.tar.gz
+          test -x stage/SaveGarage/SaveGarage
+      - name: Build AppImage
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          APPDIR=build/SaveGarage.AppDir
+          rm -rf "$APPDIR"
+          mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/256x256/apps"
+          cp -R stage/SaveGarage "$APPDIR/usr/bin/SaveGarage"
+          install -m 644 packaging/save-garage/savegarage.desktop "$APPDIR/savegarage.desktop"
+          install -m 644 packaging/save-garage/savegarage.desktop "$APPDIR/usr/share/applications/savegarage.desktop"
+          install -m 644 build/savegarage.png "$APPDIR/savegarage.png"
+          install -m 644 build/savegarage.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/savegarage.png"
+          cat > "$APPDIR/AppRun" <<'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          exec "$HERE/usr/bin/SaveGarage/SaveGarage" --open "$@"
+          EOF
+          chmod 755 "$APPDIR/AppRun"
+          curl -fsSL --retry 2 -o build/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod 755 build/appimagetool
+          ARCH=x86_64 build/appimagetool --appimage-extract-and-run "$APPDIR" "release/SaveGarage-${SG_VERSION}-x86_64.AppImage"
+          chmod 755 "release/SaveGarage-${SG_VERSION}-x86_64.AppImage"
+          "release/SaveGarage-${SG_VERSION}-x86_64.AppImage" --appimage-extract >/dev/null
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/usr/bin/SaveGarage/SaveGarage
+          rm -rf squashfs-root
+      - name: Build deb package
+        run: |
+          set -euo pipefail
+          DEB=build/deb
+          rm -rf "$DEB"
+          mkdir -p "$DEB/DEBIAN" "$DEB/opt/savegarage" "$DEB/usr/bin" "$DEB/usr/share/applications" "$DEB/usr/share/icons/hicolor/256x256/apps"
+          cp -R stage/SaveGarage/. "$DEB/opt/savegarage/"
+          printf '#!/bin/sh\nexec /opt/savegarage/SaveGarage --open "$@"\n' > "$DEB/usr/bin/savegarage"
+          chmod 755 "$DEB/usr/bin/savegarage"
+          install -m 644 packaging/save-garage/savegarage.desktop "$DEB/usr/share/applications/savegarage.desktop"
+          install -m 644 build/savegarage.png "$DEB/usr/share/icons/hicolor/256x256/apps/savegarage.png"
+          cat > "$DEB/DEBIAN/control" <<EOF
+          Package: savegarage-josiahmcdz7
+          Version: ${SG_VERSION}
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Maintainer: JOSIAHMODZ7
+          Installed-Size: $(du -sk "$DEB/opt" | cut -f1)
+          Description: JOSIAH SAVE EDITOR - custom Save Garage for JOSIAHMODZ7
+           Save Garage by NotHGM and contributors (GPL-3.0), renamed JOSIAH SAVE EDITOR, opens as a desktop app window, patched to link
+           with Josiah Saves at http://127.0.0.1:47321.
+          EOF
+          dpkg-deb --build --root-owner-group "$DEB" "release/SaveGarage_${SG_VERSION}_amd64.deb"
+          dpkg-deb --contents "release/SaveGarage_${SG_VERSION}_amd64.deb" > build/deb-contents.txt
+          grep -q "opt/savegarage/SaveGarage" build/deb-contents.txt
+          grep -q "savegarage.desktop" build/deb-contents.txt
+      - name: Upload Linux apps and refresh checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload "$SG_TAG" "release/SaveGarage-${SG_VERSION}-x86_64.AppImage" "release/SaveGarage_${SG_VERSION}_amd64.deb" --clobber --repo "$REPO"
+          rm -rf assets
+          mkdir assets
+          gh release download "$SG_TAG" --repo "$REPO" --dir assets
+          cd assets
+          rm -f SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+          gh release upload "$SG_TAG" SHA256SUMS.txt --clobber --repo "$REPO"
