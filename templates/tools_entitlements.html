@@ -24,64 +24,31 @@
     margin-bottom: 1rem;
     flex-wrap: wrap;
 }
-.results-bar .count {
-    font-size: 0.78rem;
-    color: var(--text-3);
-}
-.ent-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.82rem;
-}
-.ent-table th {
-    text-align: left;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    color: var(--text-3);
-    letter-spacing: 0.06em;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-}
-.ent-table td {
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--border);
-    color: var(--text-1);
-}
+.results-bar .count { font-size: 0.78rem; color: var(--text-3); }
+.ent-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.ent-table th { text-align: left; font-size: 0.72rem; text-transform: uppercase; color: var(--text-3); letter-spacing: 0.06em; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.ent-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--text-1); }
 .ent-table tr:hover td { background: var(--bg-1); }
 .ent-table .ent-id { font-family: monospace; font-size: 0.78rem; white-space: nowrap; }
-.ent-table .ent-url {
-    font-family: monospace;
-    font-size: 0.72rem;
-    color: var(--text-2);
-    word-break: break-all;
-    max-width: 400px;
-}
-.status-msg {
-    padding: 0.75rem 1rem;
-    border-radius: var(--r);
-    font-size: 0.85rem;
-    margin-bottom: 1rem;
-}
-.status-msg.error { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
-.status-msg.info { background: rgba(99,102,241,0.1); color: var(--indigo-light); border: 1px solid rgba(99,102,241,0.2); }
-#search-filter {
-    max-width: 300px;
-}
+.ent-table .ent-url { font-family: monospace; font-size: 0.72rem; color: var(--text-2); word-break: break-all; max-width: 400px; }
+.status-msg { padding: 0.75rem 1rem; border-radius: var(--r); font-size: 0.85rem; margin-bottom: 1rem; }
+.status-msg.error { background: #fdecef; color: var(--red); border: 1px solid #f5c2cc; }
+.status-msg.info { background: #eaf4ff; color: #005cb8; border: 1px solid #cfe4fb; }
+#search-filter { max-width: 300px; }
 </style>
 {% endblock %}
 {% block content %}
 <h1>Entitlement Dumper</h1>
-<p>Drop your entitlement database to extract game titles, IDs, and download URLs. Parsing runs in your browser. Entitlements with package URLs will be contributed to our shared database. FTP into your console and grab the file from the path below.</p>
+<p>Drop your entitlement database to extract game titles, IDs, and download URLs. Your local Josiah Saves server reads the file; no internet service is used. Entitlements with package URLs can be added to your local database. FTP into your console and grab the file from the path below.</p>
 <div style="margin-bottom:1rem;">
     <a href="{{ url_for('tools.browse_entitlements') }}" class="btn-small">Browse Entitlements DB</a>
 </div>
 <div style="display:flex; gap:1rem; flex-wrap:wrap; margin:1rem 0;">
-    <div style="background:var(--bg-1); border:1px solid var(--border); border-radius:var(--r); padding:0.75rem 1rem; flex:1; min-width:220px;">
+    <div style="background:#ffffff; border:1px solid var(--border); border-radius:var(--r); padding:0.75rem 1rem; flex:1; min-width:220px;">
         <div style="font-size:0.72rem; text-transform:uppercase; color:var(--text-3); margin-bottom:0.25rem;">PS4</div>
         <code style="font-size:0.82rem;">/system_data/priv/license/entitlement.db</code>
     </div>
-    <div style="background:var(--bg-1); border:1px solid var(--border); border-radius:var(--r); padding:0.75rem 1rem; flex:1; min-width:220px;">
+    <div style="background:#ffffff; border:1px solid var(--border); border-radius:var(--r); padding:0.75rem 1rem; flex:1; min-width:220px;">
         <div style="font-size:0.72rem; text-transform:uppercase; color:var(--text-3); margin-bottom:0.25rem;">PS5</div>
         <code style="font-size:0.82rem;">/system_data/priv/license/entitlement4.db</code>
     </div>
@@ -112,10 +79,8 @@
     <a href="{{ url_for('tools.tools_index') }}">&larr; Back to Tools</a>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 <script>
 let allEntries = [];
-
 const dropZone = document.getElementById('drop-zone');
 const fileInput = document.getElementById('file-input');
 const statusEl = document.getElementById('status');
@@ -135,142 +100,47 @@ dropZone.addEventListener('drop', e => {
 });
 fileInput.addEventListener('change', () => { if (fileInput.files.length) processFile(fileInput.files[0]); });
 
+function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 async function processFile(file) {
-    statusEl.innerHTML = '<div class="status-msg info">Loading database...</div>';
+    statusEl.innerHTML = '<div class="status-msg info">Reading database...</div>';
     resultsEl.style.display = 'none';
     allEntries = [];
-
     try {
-        const buf = await file.arrayBuffer();
-        const SQL = await initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}` });
-        const db = new SQL.Database(new Uint8Array(buf));
-
-        // Find all entitlement tables
-        const tables = db.exec("SELECT name FROM sqlite_master WHERE type='table'");
-        let entTables = [];
-        if (tables.length && tables[0].values) {
-            for (const row of tables[0].values) {
-                if (row[0].toLowerCase().includes('entitlement')) {
-                    entTables.push(row[0]);
-                }
-            }
-        }
-
-        // Build table info for diagnostics
-        let tableInfo = '';
-        if (tables.length && tables[0].values) {
-            tableInfo = '<table style="margin-top:0.75rem; font-size:0.82rem; border-collapse:collapse;">' +
-                '<tr><th style="text-align:left; padding:0.3rem 1rem 0.3rem 0;">Table</th><th style="text-align:right; padding:0.3rem 0;">Rows</th></tr>';
-            for (const row of tables[0].values) {
-                let count = 0;
-                try { const c = db.exec(`SELECT COUNT(*) FROM "${row[0]}"`); count = c[0].values[0][0]; } catch {}
-                tableInfo += '<tr><td style="padding:0.3rem 1rem 0.3rem 0; font-family:monospace; font-size:0.78rem;">' + row[0] + '</td><td style="text-align:right; padding:0.3rem 0;">' + count + '</td></tr>';
-            }
-            tableInfo += '</table>';
-        }
-
-        if (!entTables.length) {
-            statusEl.innerHTML = '<div class="status-msg error">No entitlement table found in this database.' + tableInfo + '</div>';
+        const body = new FormData();
+        body.append('file', file);
+        const resp = await fetch('/tools/api/entitlements/parse', { method: 'POST', body });
+        const result = await resp.json();
+        if (!result.ok) throw new Error(result.error || 'Could not read this file.');
+        if (!result.ent_tables) {
+            statusEl.innerHTML = '<div class="status-msg error">No entitlement table found in this database.</div>';
             return;
         }
-
-        // Query JSON from all entitlement tables
-        let allRows = [];
-        for (const tbl of entTables) {
-            try {
-                const rows = db.exec(`SELECT JSON FROM "${tbl}"`);
-                if (rows.length && rows[0].values.length) {
-                    allRows = allRows.concat(rows[0].values);
-                }
-            } catch {}
-        }
-        if (!allRows.length) {
-            statusEl.innerHTML = '<div class="status-msg error">Entitlement tables are empty.<br><span style="font-size:0.8rem; opacity:0.8;">To have entitlements, your console would have had to been connected to PSN at some point and not factory reset.</span>' + tableInfo + '</div>';
-            return;
-        }
-
-        // Detect PS4 vs PS5 from filename
-        const isPs5 = file.name.toLowerCase().includes('4.db');
-
-        let skipped = 0;
-        for (const row of allRows) {
-            try {
-                const data = JSON.parse(row[0]);
-                const gameId = data.id || '';
-                // PS4: game_meta.name / entitlement_attributes[0].reference_package_url
-                // PS5: gameMeta.name / entitlementAttributes[0].referencePackageUrl
-                let title = '';
-                let pkgUrl = '';
-                try {
-                    if (isPs5) {
-                        title = (data.gameMeta && data.gameMeta.name) || '';
-                        pkgUrl = data.entitlementAttributes[0].referencePackageUrl || '';
-                    } else {
-                        title = (data.game_meta && data.game_meta.name) || '';
-                        pkgUrl = data.entitlement_attributes[0].reference_package_url || '';
-                    }
-                } catch {}
-                // Fallback: try both formats if title is empty
-                if (!title) {
-                    title = (data.game_meta && data.game_meta.name)
-                         || (data.gameMeta && data.gameMeta.name)
-                         || '';
-                }
-                if (!pkgUrl) {
-                    try { pkgUrl = data.entitlement_attributes[0].reference_package_url || ''; } catch {}
-                    if (!pkgUrl) try { pkgUrl = data.entitlementAttributes[0].referencePackageUrl || ''; } catch {}
-                }
-                // Extract CUSA/PPSA title_id from entitlement id
-                let titleId = '';
-                const tidMatch = gameId.match(/(CUSA\d{5}|PPSA\d{5})/);
-                if (tidMatch) titleId = tidMatch[1];
-                // Content type
-                let contentType = '';
-                try { contentType = (data.product_meta && data.product_meta.content_type) || ''; } catch {}
-                // Platform from entitlement_attributes
-                let plat = isPs5 ? 'ps5' : 'ps4';
-                try {
-                    const pa = isPs5
-                        ? (data.entitlementAttributes && data.entitlementAttributes[0] && data.entitlementAttributes[0].platformId)
-                        : (data.entitlement_attributes && data.entitlement_attributes[0] && data.entitlement_attributes[0].platform_id);
-                    if (pa) plat = pa;
-                } catch {}
-
-                if (gameId || title) {
-                    allEntries.push({ id: gameId, title: title, url: pkgUrl, title_id: titleId, content_type: contentType, platform: plat });
-                } else {
-                    skipped++;
-                }
-            } catch {
-                skipped++;
-            }
-        }
-
-        db.close();
-
+        allEntries = result.entries || [];
         if (!allEntries.length) {
-            statusEl.innerHTML = '<div class="status-msg error">No valid entitlements found.</div>';
+            statusEl.innerHTML = '<div class="status-msg error">Entitlement tables are empty.<br><span style="font-size:0.8rem; opacity:0.8;">To have entitlements, your console would have had to been connected to PSN at some point and not factory reset.</span></div>';
             return;
         }
-
-        // Submit to server in background (dedup handled server-side)
-        try {
-            const resp = await fetch('/tools/api/entitlements', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ entries: allEntries.filter(e => e.url) })
-            });
-            const result = await resp.json();
-            if (result.ok && result.inserted > 0) {
-                statusEl.innerHTML = '<div class="status-msg info">' + result.inserted + ' new entitlement(s) added to database.</div>';
-            }
-        } catch {}
-
-        statusEl.innerHTML = '';
+        const withUrls = allEntries.filter(e => e.url);
+        let message = '';
+        if (withUrls.length) {
+            try {
+                const save = await fetch('/tools/api/entitlements', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ entries: withUrls })
+                });
+                const saved = await save.json();
+                if (saved.ok && saved.inserted > 0) message = '<div class="status-msg info">' + saved.inserted + ' new entitlement(s) added to the local database.</div>';
+            } catch (e) {}
+        }
+        statusEl.innerHTML = message;
         resultsEl.style.display = '';
         renderTable(allEntries);
     } catch (err) {
-        statusEl.innerHTML = `<div class="status-msg error">Error reading database: ${esc(err.message)}</div>`;
+        statusEl.innerHTML = '<div class="status-msg error">Error reading database: ' + esc(err.message) + '</div>';
     }
 }
 
@@ -286,18 +156,13 @@ function renderTable(entries) {
 searchFilter.addEventListener('input', () => {
     const q = searchFilter.value.trim().toLowerCase();
     if (!q) { renderTable(allEntries); return; }
-    const filtered = allEntries.filter(e =>
-        e.id.toLowerCase().includes(q) || e.title.toLowerCase().includes(q)
-    );
-    renderTable(filtered);
+    renderTable(allEntries.filter(e => (e.id || '').toLowerCase().includes(q) || (e.title || '').toLowerCase().includes(q)));
 });
 
 dlCsvBtn.addEventListener('click', () => {
     if (!allEntries.length) return;
     let csv = 'id,title,url\n';
-    for (const e of allEntries) {
-        csv += csvRow(e.id) + ',' + csvRow(e.title) + ',' + csvRow(e.url) + '\n';
-    }
+    for (const e of allEntries) csv += csvRow(e.id) + ',' + csvRow(e.title) + ',' + csvRow(e.url) + '\n';
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -308,16 +173,8 @@ dlCsvBtn.addEventListener('click', () => {
 
 function csvRow(s) {
     if (!s) return '';
-    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-        return '"' + s.replace(/"/g, '""') + '"';
-    }
+    if (s.includes(',') || s.includes('"') || s.includes('\n')) return '"' + s.replace(/"/g, '""') + '"';
     return s;
-}
-
-function esc(s) {
-    const d = document.createElement('div');
-    d.textContent = s;
-    return d.innerHTML;
 }
 </script>
 {% endblock %}
