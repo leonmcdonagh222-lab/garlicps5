@@ -1,0 +1,72 @@
+name: Build JOSIAH SAVE EDITOR macOS app zip
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SG_VERSION: "1.69.0"
+  SG_TAG: "save-garage-custom-1.69.0"
+  REPO: ${{ github.repository }}
+
+jobs:
+  macapp:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app bundle zip
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/$REPO/releases/download/$SG_TAG/SaveGarage-$SG_VERSION-macos.zip" -o sg.zip
+          rm -rf stage dist release
+          mkdir -p stage dist release
+          unzip -q sg.zip -d stage
+          APP="dist/JOSIAH SAVE EDITOR.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp -R "stage/SaveGarage" "$APP/Contents/Resources/SaveGarage"
+          chmod +x "$APP/Contents/Resources/SaveGarage/Start Save Garage.command"
+          if [ -f packaging/icon.icns ]; then cp packaging/icon.icns "$APP/Contents/Resources/icon.icns"; fi
+          cat > "$APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>JOSIAH SAVE EDITOR</string>
+            <key>CFBundleDisplayName</key><string>JOSIAH SAVE EDITOR</string>
+            <key>CFBundleIdentifier</key><string>com.josiahmcdz7.savegarage</string>
+            <key>CFBundleVersion</key><string>${SG_VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${SG_VERSION}</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleExecutable</key><string>SaveGarage</string>
+            <key>CFBundleIconFile</key><string>icon.icns</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          cat > "$APP/Contents/MacOS/SaveGarage" <<'SH'
+          #!/bin/bash
+          HERE="$(cd "$(dirname "$0")/../Resources/SaveGarage" && pwd)"
+          cd "$HERE" || exit 1
+          exec /bin/bash "$HERE/Start Save Garage.command"
+          SH
+          chmod +x "$APP/Contents/MacOS/SaveGarage"
+          (cd dist && zip -q -r -y "../release/SaveGarage-${SG_VERSION}-macOS-app.zip" "JOSIAH SAVE EDITOR.app")
+          unzip -l "release/SaveGarage-${SG_VERSION}-macOS-app.zip" | grep -q "Contents/MacOS/SaveGarage"
+      - name: Upload macOS app zip and refresh checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload "$SG_TAG" "release/SaveGarage-${SG_VERSION}-macOS-app.zip" --clobber --repo "$REPO"
+          sleep 8
+          rm -rf assets
+          mkdir assets
+          gh release download "$SG_TAG" --repo "$REPO" --dir assets
+          cd assets
+          rm -f SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$SG_TAG" SHA256SUMS.txt --clobber --repo "$REPO"
