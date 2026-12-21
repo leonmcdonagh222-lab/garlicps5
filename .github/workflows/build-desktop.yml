@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.2.0"
+  APP_VERSION: "1.3.0"
 
 jobs:
   build:
@@ -56,6 +56,27 @@ jobs:
             test -f titles.db || { echo "Title database missing and sync failed" >&2; exit 1; }
             echo "Title sync failed; using the existing titles.db"
           }
+
+      - name: Make matching profile-picture app icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --silent @resvg/resvg-js
+          node packaging/save-garage/render-icon.mjs static/favicon.svg packaging/icon.png 512
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            python -m pip install --quiet pillow
+            python packaging/save-garage/make_ico.py packaging/icon.png packaging/icon.ico
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            ICONSET="$RUNNER_TEMP/JosiahSaves.iconset"
+            rm -rf "$ICONSET"
+            mkdir -p "$ICONSET"
+            for s in 16 32 128 256 512; do
+              sips -z "$s" "$s" packaging/icon.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+              d=$((s * 2))
+              sips -z "$d" "$d" packaging/icon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+            done
+            iconutil -c icns "$ICONSET" -o packaging/icon.icns
+          fi
 
       - name: Build app
         run: pyinstaller packaging/josiahsaves.spec --noconfirm
@@ -193,7 +214,7 @@ jobs:
           "$app/Contents/MacOS/JosiahSaves" --server --port 47655 --data-dir "$RUNNER_TEMP/js-installed-data" > "$RUNNER_TEMP/js-installed.log" 2>&1 &
           app_pid=$!
           for i in $(seq 1 90); do
-            if curl -fsS -o /dev/null "http://127.0.0.1:47655/"; then break; fi
+            if curl -fsS -o /dev/null "http://127.0.0.1:57655/"; then break; fi
             sleep 0.5
           done
           curl -fsS "http://127.0.0.1:47655/" | grep -q "Josiah Saves"
